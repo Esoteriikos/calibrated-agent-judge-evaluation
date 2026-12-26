@@ -25,6 +25,7 @@ from .evaluate import Progress, Task, make_pairs, pairwise_tasks, pointwise_task
 from .judges import HeuristicJudge, Judge, OpenAIJudge
 from .models import MODES, load_instances, load_judgments, load_runs, write_jsonl
 from .prompts import VARIANTS
+from .rebench import RUNS_REPO, RUNS_REVISION, fetch_rebench
 from .render import RenderLimits
 from .report import render_markdown, write_results
 from .scoring import score
@@ -80,22 +81,32 @@ def _record_run(out: Path, args: argparse.Namespace, judge: Judge, limits: Rende
 
 
 def cmd_fetch(args: argparse.Namespace) -> int:
-    models = [m.strip() for m in args.models.split(",") if m.strip()]
     cache, out = Path(args.cache), Path(args.out)
     try:
-        runs = fetch_runs(models, args.instances, cache, seed=args.seed, progress=_say)
+        if args.source == "rebench":
+            shards = tuple(int(s) for s in args.shards.split(","))
+            runs, instances = fetch_rebench(
+                args.instances, args.runs_per_issue, cache, shards, args.seed, _say
+            )
+            source = f"{RUNS_REPO} at {RUNS_REVISION[:12]}"
+        else:
+            models = [m.strip() for m in args.models.split(",") if m.strip()]
+            runs = fetch_runs(models, args.instances, cache, seed=args.seed, progress=_say)
+            instances = fetch_instances({r.instance_id for r in runs}, cache)
+            source = f"{TRAJ_REPO} at {TRAJ_REVISION[:12]}"
     except MissingLabelError as e:
         raise SystemExit(str(e)) from e
     if args.trim:
         runs = trim_runs(runs)
     write_jsonl(out, [r.to_dict() for r in runs])
-    instances = fetch_instances({r.instance_id for r in runs}, cache)
     write_jsonl(out.with_name("instances.jsonl"), [i.to_dict() for i in instances.values()])
+    pairs = make_pairs(runs)
     print(
         f"{len(runs)} runs of {len(instances)} issues, {sum(r.resolved for r in runs)} resolved, "
         f"{sum(not r.patch for r in runs)} without a patch -> {out}"
     )
-    print(f"source: {TRAJ_REPO} at {TRAJ_REVISION[:12]}")
+    print(f"{len(pairs)} mixed pairs on {len({p.instance_id for p in pairs})} issues")
+    print(f"source: {source}")
     return 0
 
 
@@ -175,8 +186,16 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     f = sub.add_parser("fetch", help="download agent runs with known outcomes")
+    f.add_argument(
+        "--source",
+        choices=("verified", "rebench"),
+        default="verified",
+        help="verified: mini-swe-agent on SWE-bench Verified; rebench: SWE-agent on other issues",
+    )
     f.add_argument("--models", default="claude-4.5-haiku-high,gpt-5-mini,gpt-5.2-high")
     f.add_argument("--instances", type=int, default=100, help="number of issues")
+    f.add_argument("--runs-per-issue", type=int, default=4, help="rebench only")
+    f.add_argument("--shards", default="0,4,8", help="rebench only, from 0 to 11")
     f.add_argument("--seed", type=int, default=0, help="which issues are drawn")
     f.add_argument("--cache", default="data/cache")
     f.add_argument("--out", default="data/runs/runs.jsonl")

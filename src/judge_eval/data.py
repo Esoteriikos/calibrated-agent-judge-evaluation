@@ -70,18 +70,23 @@ def list_trajectory_files(client: httpx.Client) -> dict[str, dict[str, str]]:
     return out
 
 
+def download(client: httpx.Client, repo: str, revision: str, name: str, local: Path) -> Path:
+    """Fetch one dataset file unless it is there. A broken download leaves nothing behind."""
+    if local.exists():
+        return local
+    url = f"https://huggingface.co/datasets/{repo}/resolve/{revision}/{name}"
+    local.parent.mkdir(parents=True, exist_ok=True)
+    part = local.with_suffix(".part")
+    part.write_bytes(_get(client, url).content)
+    part.replace(local)
+    return local
+
+
 def download_trajectory(client: httpx.Client, path_in_repo: str, cache_dir: Path) -> Path:
     """Cached as ``<model>--<instance>.json``: short enough for Windows path limits."""
     _, model, instance, _ = path_in_repo.split("/")
     local = cache_dir / TRAJ_REVISION[:8] / f"{model}--{instance}.json"
-    if not local.exists():
-        url = f"https://huggingface.co/datasets/{TRAJ_REPO}/resolve/{TRAJ_REVISION}/{path_in_repo}"
-        content = _get(client, url).content
-        local.parent.mkdir(parents=True, exist_ok=True)
-        part = local.with_suffix(".part")
-        part.write_bytes(content)
-        part.replace(local)
-    return local
+    return download(client, TRAJ_REPO, TRAJ_REVISION, path_in_repo, local)
 
 
 def _commands_of(message: dict[str, Any]) -> list[str]:
