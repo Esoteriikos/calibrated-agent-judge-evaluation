@@ -109,6 +109,16 @@ def test_a_server_that_dies_stops_the_run_and_a_restart_finishes_it(tmp_path: Pa
     assert (out / "report.md").exists()
 
 
+def test_a_slow_good_reply_is_kept_when_the_run_gives_up(tmp_path: Path) -> None:
+    runs, _ = make_runs(20)
+    with serve(lambda n, _: (*OK, 1.5) if n == 0 else ("status", 401)) as server:
+        judge = _judge(server.url)
+        tasks = pointwise_tasks(judge, runs, ["plain"])
+        outcome = run_tasks(judge, tasks, tmp_path / "judgments.jsonl", concurrency=2)
+    assert outcome.stopped and len(outcome.judgments) == 1
+    assert len(load_judgments(tmp_path / "judgments.jsonl")) == 1
+
+
 def test_a_line_cut_short_by_a_crash_is_judged_again(tmp_path: Path) -> None:
     runs, _ = make_runs(4)
     out = tmp_path / "judgments.jsonl"
