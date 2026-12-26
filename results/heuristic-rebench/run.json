@@ -1,0 +1,28 @@
+{
+  "judge": "patch-heuristic",
+  "runs": "data/rebench/runs.jsonl",
+  "hardware": "",
+  "server": "",
+  "commit": "b88eea9",
+  "started": "2026-12-26T11:49:32+00:00",
+  "software": "judge-eval 0.1.0, Python 3.12.11",
+  "limits": {
+    "problem": 3000,
+    "steps": 12,
+    "command": 300,
+    "observation": 400,
+    "patch": 5000,
+    "reference_patch": 3000
+  },
+  "commands": [
+    "judge-eval run --judge heuristic --runs data/rebench/runs.jsonl --out results/heuristic-rebench"
+  ],
+  "speed": [
+    {
+      "calls": 4460,
+      "seconds": 0.5,
+      "concurrency": 8,
+      "calls_per_second": 8763.26
+    }
+  ]
+}

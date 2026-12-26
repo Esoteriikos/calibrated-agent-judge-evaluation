@@ -1,0 +1,2033 @@
+{
+  "provenance": {
+    "runs": "data/runs/runs.jsonl",
+    "hardware": "",
+    "server": "",
+    "commit": "b88eea9",
+    "started": "2026-12-26T11:49:32+00:00",
+    "software": "judge-eval 0.1.0, Python 3.12.11",
+    "limits": {
+      "problem": 3000,
+      "steps": 12,
+      "command": 300,
+      "observation": 400,
+      "patch": 5000,
+      "reference_patch": 3000
+    },
+    "commands": [
+      "judge-eval run --judge heuristic --runs data/runs/runs.jsonl --out results/heuristic"
+    ],
+    "speed": [
+      {
+        "calls": 3442,
+        "seconds": 0.4,
+        "concurrency": 8,
+        "calls_per_second": 9078.8
+      }
+    ]
+  },
+  "judge": "patch-heuristic",
+  "bootstrap": 1000,
+  "split": {
+    "seed": 0,
+    "train": 254,
+    "heldout": 246
+  },
+  "modes": {
+    "pairwise": {
+      "rows": 542,
+      "instances": 140,
+      "dropped_rows": 0,
+      "true_share": 0.5,
+      "baseline_prompt": "plain",
+      "prompts": {
+        "plain": {
+          "unreadable": 0,
+          "no_confidence": 0,
+          "said_true_share": 0.48154981549815495,
+          "metrics": {
+            "accuracy": {
+              "value": 0.5387453874538746,
+              "lo": 0.46702993697478995,
+              "hi": 0.6047988153594771
+            },
+            "misranking": {
+              "value": 0.4612546125461255,
+              "lo": 0.3952011846405229,
+              "hi": 0.5329700630252101
+            },
+            "ece": {
+              "value": 0.020163839322418865,
+              "lo": 0.0027682961466734455,
+              "hi": 0.08698728383129617
+            },
+            "confidence_ece": {
+              "value": 0.030733205501752358,
+              "lo": 0.007892997684975523,
+              "hi": 0.09540928176163378
+            },
+            "brier": {
+              "value": 0.2490323989256976,
+              "lo": 0.24511138961014486,
+              "hi": 0.25322754979515366
+            },
+            "log_loss": {
+              "value": 0.6912049871252546,
+              "lo": 0.6833207099783719,
+              "hi": 0.6996170416263819
+            }
+          }
+        }
+      },
+      "train_rows": 286,
+      "heldout_rows": 256,
+      "heldout_instances": 67,
+      "prompt_selection": {
+        "train_accuracy": {
+          "plain": 0.5
+        },
+        "chosen": "plain"
+      },
+      "heldout": [
+        {
+          "prompt": "plain",
+          "confidence": "stated",
+          "calibration": "none",
+          "metrics": {
+            "accuracy": {
+              "value": 0.58203125,
+              "lo": 0.48075787401574804,
+              "hi": 0.6783014950166113
+            },
+            "misranking": {
+              "value": 0.41796875,
+              "lo": 0.3216985049833887,
+              "hi": 0.519242125984252
+            },
+            "ece": {
+              "value": 0.062933421893142,
+              "lo": 0.006358527211977206,
+              "hi": 0.15857028748104554
+            },
+            "confidence_ece": {
+              "value": 0.06576218938661296,
+              "lo": 0.014413264722875876,
+              "hi": 0.16843454636791097
+            },
+            "brier": {
+              "value": 0.24686111112796347,
+              "lo": 0.24085398371575806,
+              "hi": 0.2526674553735562
+            },
+            "log_loss": {
+              "value": 0.6868425373022413,
+              "lo": 0.6747649413398135,
+              "hi": 0.6984930894072697
+            }
+          },
+          "confidence_curve": [
+            {
+              "lo": 0.5,
+              "hi": 0.55,
+              "count": 232,
+              "mean_score": 0.5143268825697904,
+              "frequency": 0.5818965517241379
+            },
+            {
+              "lo": 0.55,
+              "hi": 0.6,
+              "count": 22,
+              "mean_score": 0.561912829052922,
+              "frequency": 0.5454545454545454
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.65,
+              "count": 2,
+              "mean_score": 0.6015625,
+              "frequency": 1.0
+            },
+            {
+              "lo": 0.65,
+              "hi": 0.7,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.7,
+              "hi": 0.75,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.75,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8500000000000001,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8500000000000001,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 0.95,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.95,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "probability_curve": [
+            {
+              "lo": 0.0,
+              "hi": 0.1,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.1,
+              "hi": 0.2,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.30000000000000004,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.30000000000000004,
+              "hi": 0.4,
+              "count": 1,
+              "mean_score": 0.3984375,
+              "frequency": 0.0
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.5,
+              "count": 122,
+              "mean_score": 0.4807954139534604,
+              "frequency": 0.4180327868852459
+            },
+            {
+              "lo": 0.5,
+              "hi": 0.6000000000000001,
+              "count": 132,
+              "mean_score": 0.5177496931642258,
+              "frequency": 0.5757575757575758
+            },
+            {
+              "lo": 0.6000000000000001,
+              "hi": 0.7000000000000001,
+              "count": 1,
+              "mean_score": 0.6015625,
+              "frequency": 1.0
+            },
+            {
+              "lo": 0.7000000000000001,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ]
+        },
+        {
+          "prompt": "plain",
+          "confidence": "stated",
+          "calibration": "temperature",
+          "temperature": 49.99999999996223,
+          "metrics": {
+            "accuracy": {
+              "value": 0.58203125,
+              "lo": 0.48075787401574804,
+              "hi": 0.6783014950166113
+            },
+            "misranking": {
+              "value": 0.41796875,
+              "lo": 0.3216985049833887,
+              "hi": 0.519242125984252
+            },
+            "ece": {
+              "value": 0.0816482199275281,
+              "lo": 0.008101834661424646,
+              "hi": 0.17796062922241887
+            },
+            "confidence_ece": {
+              "value": 0.08164821992752806,
+              "lo": 0.008101834661424657,
+              "hi": 0.17796062922241887
+            },
+            "brier": {
+              "value": 0.2499222920344813,
+              "lo": 0.24979781680049365,
+              "hi": 0.25003852765965207
+            },
+            "log_loss": {
+              "value": 0.692991764329194,
+              "lo": 0.692742813588525,
+              "hi": 0.6932242361367983
+            }
+          },
+          "confidence_curve": [
+            {
+              "lo": 0.5,
+              "hi": 0.55,
+              "count": 256,
+              "mean_score": 0.5003830300724719,
+              "frequency": 0.58203125
+            },
+            {
+              "lo": 0.55,
+              "hi": 0.6,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.65,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.65,
+              "hi": 0.7,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.7,
+              "hi": 0.75,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.75,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8500000000000001,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8500000000000001,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 0.95,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.95,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "probability_curve": [
+            {
+              "lo": 0.0,
+              "hi": 0.1,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.1,
+              "hi": 0.2,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.30000000000000004,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.30000000000000004,
+              "hi": 0.4,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.5,
+              "count": 123,
+              "mean_score": 0.49960139959937877,
+              "frequency": 0.4146341463414634
+            },
+            {
+              "lo": 0.5,
+              "hi": 0.6000000000000001,
+              "count": 133,
+              "mean_score": 0.5003686304456872,
+              "frequency": 0.5789473684210527
+            },
+            {
+              "lo": 0.6000000000000001,
+              "hi": 0.7000000000000001,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.7000000000000001,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "change": {
+            "accuracy": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "misranking": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "ece": {
+              "value": 0.01871479803438611,
+              "lo": -0.022249288015075062,
+              "hi": 0.022823903744918366
+            },
+            "confidence_ece": {
+              "value": 0.0158860305409151,
+              "lo": -0.052068441987376875,
+              "hi": 0.022176287136843723
+            },
+            "brier": {
+              "value": 0.0030611809065178297,
+              "lo": -0.0026292182696658626,
+              "hi": 0.008941447280272716
+            },
+            "log_loss": {
+              "value": 0.006149227026952642,
+              "lo": -0.005269434619217421,
+              "hi": 0.01797310034379128
+            }
+          }
+        },
+        {
+          "prompt": "plain",
+          "confidence": "stated",
+          "calibration": "isotonic",
+          "metrics": {
+            "accuracy": {
+              "value": 0.578125,
+              "lo": 0.4841611731673076,
+              "hi": 0.6744280582340707
+            },
+            "misranking": {
+              "value": 0.421875,
+              "lo": 0.3255719417659293,
+              "hi": 0.5158388268326923
+            },
+            "ece": {
+              "value": 0.04569886258568168,
+              "lo": 0.0019955149994451762,
+              "hi": 0.14156022054853593
+            },
+            "confidence_ece": {
+              "value": 0.04569886258568168,
+              "lo": 0.01025925370212797,
+              "hi": 0.14548690567847283
+            },
+            "brier": {
+              "value": 0.2434337200913112,
+              "lo": 0.23435503884030254,
+              "hi": 0.25162500759048184
+            },
+            "log_loss": {
+              "value": 0.6785069112354276,
+              "lo": 0.6570525310047673,
+              "hi": 0.6958019477645078
+            }
+          },
+          "confidence_curve": [
+            {
+              "lo": 0.5,
+              "hi": 0.55,
+              "count": 218,
+              "mean_score": 0.5232019982683941,
+              "frequency": 0.5596330275229358
+            },
+            {
+              "lo": 0.55,
+              "hi": 0.6,
+              "count": 36,
+              "mean_score": 0.5625,
+              "frequency": 0.6666666666666666
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.65,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.65,
+              "hi": 0.7,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.7,
+              "hi": 0.75,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.75,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8500000000000001,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8500000000000001,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 0.95,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.95,
+              "hi": 1.0,
+              "count": 2,
+              "mean_score": 0.9965277777777778,
+              "frequency": 1.0
+            }
+          ],
+          "probability_curve": [
+            {
+              "lo": 0.0,
+              "hi": 0.1,
+              "count": 1,
+              "mean_score": 0.003472222222222222,
+              "frequency": 0.0
+            },
+            {
+              "lo": 0.1,
+              "hi": 0.2,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.30000000000000004,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.30000000000000004,
+              "hi": 0.4,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.5,
+              "count": 107,
+              "mean_score": 0.46585030082939277,
+              "frequency": 0.411214953271028
+            },
+            {
+              "lo": 0.5,
+              "hi": 0.6000000000000001,
+              "count": 147,
+              "mean_score": 0.5248572640221426,
+              "frequency": 0.564625850340136
+            },
+            {
+              "lo": 0.6000000000000001,
+              "hi": 0.7000000000000001,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.7000000000000001,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 1.0,
+              "count": 1,
+              "mean_score": 0.9965277777777778,
+              "frequency": 1.0
+            }
+          ],
+          "change": {
+            "accuracy": {
+              "value": -0.00390625,
+              "lo": -0.03515625,
+              "hi": 0.02362204724409445
+            },
+            "misranking": {
+              "value": 0.00390625,
+              "lo": -0.023622047244094502,
+              "hi": 0.03515625
+            },
+            "ece": {
+              "value": -0.017234559307460318,
+              "lo": -0.04682460945196814,
+              "hi": 0.018698005569364212
+            },
+            "confidence_ece": {
+              "value": -0.020063326800931286,
+              "lo": -0.07007942391820825,
+              "hi": 0.04209504935899078
+            },
+            "brier": {
+              "value": -0.0034273910366522664,
+              "lo": -0.007571947969292075,
+              "hi": -0.00021697253641054514
+            },
+            "log_loss": {
+              "value": -0.008335626066813706,
+              "lo": -0.019182795904726758,
+              "hi": -0.0004643234598961018
+            }
+          }
+        }
+      ]
+    },
+    "pointwise-reference": {
+      "rows": 1450,
+      "instances": 500,
+      "dropped_rows": 0,
+      "true_share": 0.663448275862069,
+      "baseline_prompt": "plain",
+      "prompts": {
+        "plain": {
+          "unreadable": 0,
+          "no_confidence": 0,
+          "said_true_share": 0.9986206896551724,
+          "metrics": {
+            "accuracy": {
+              "value": 0.6648275862068965,
+              "lo": 0.6323016320644258,
+              "hi": 0.6962365783184103
+            },
+            "misranking": {
+              "value": 0.4612546125461255,
+              "lo": 0.3878605531977892,
+              "hi": 0.5360659962818997
+            },
+            "ece": {
+              "value": 0.1511879310344828,
+              "lo": 0.11781266244326129,
+              "hi": 0.181028448629029
+            },
+            "confidence_ece": {
+              "value": 0.15797413793103451,
+              "lo": 0.13135272222618027,
+              "hi": 0.18946882812552562
+            },
+            "brier": {
+              "value": 0.24709150431034485,
+              "lo": 0.24306594089681674,
+              "hi": 0.2516465378691386
+            },
+            "log_loss": {
+              "value": 0.6883880905601676,
+              "lo": 0.6798545872125866,
+              "hi": 0.6983011150792312
+            }
+          }
+        }
+      },
+      "train_rows": 736,
+      "heldout_rows": 714,
+      "heldout_instances": 246,
+      "prompt_selection": {
+        "train_accuracy": {
+          "plain": 0.6385869565217391
+        },
+        "chosen": "plain"
+      },
+      "heldout": [
+        {
+          "prompt": "plain",
+          "confidence": "stated",
+          "calibration": "none",
+          "metrics": {
+            "accuracy": {
+              "value": 0.6918767507002801,
+              "lo": 0.6443390465393516,
+              "hi": 0.742744562683575
+            },
+            "misranking": {
+              "value": 0.41796875,
+              "lo": 0.32142265846736046,
+              "hi": 0.52
+            },
+            "ece": {
+              "value": 0.17634803921568634,
+              "lo": 0.13272071790818485,
+              "hi": 0.2224567039106146
+            },
+            "confidence_ece": {
+              "value": 0.1729866946778712,
+              "lo": 0.13474075135504038,
+              "hi": 0.22033971364295307
+            },
+            "brier": {
+              "value": 0.24294316351540618,
+              "lo": 0.23640393112446215,
+              "hi": 0.24913156737085915
+            },
+            "log_loss": {
+              "value": 0.679419492547718,
+              "lo": 0.6658401831476771,
+              "hi": 0.6922964804251811
+            }
+          },
+          "confidence_curve": [
+            {
+              "lo": 0.5,
+              "hi": 0.55,
+              "count": 501,
+              "mean_score": 0.5242664670658683,
+              "frequency": 0.7365269461077845
+            },
+            {
+              "lo": 0.55,
+              "hi": 0.6,
+              "count": 138,
+              "mean_score": 0.5702898550724637,
+              "frequency": 0.6159420289855072
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.65,
+              "count": 38,
+              "mean_score": 0.6239473684210527,
+              "frequency": 0.5526315789473685
+            },
+            {
+              "lo": 0.65,
+              "hi": 0.7,
+              "count": 23,
+              "mean_score": 0.6719565217391305,
+              "frequency": 0.4782608695652174
+            },
+            {
+              "lo": 0.7,
+              "hi": 0.75,
+              "count": 7,
+              "mean_score": 0.7175,
+              "frequency": 0.5714285714285714
+            },
+            {
+              "lo": 0.75,
+              "hi": 0.8,
+              "count": 4,
+              "mean_score": 0.7725,
+              "frequency": 0.25
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8500000000000001,
+              "count": 3,
+              "mean_score": 0.8025000000000001,
+              "frequency": 1.0
+            },
+            {
+              "lo": 0.8500000000000001,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 0.95,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.95,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "probability_curve": [
+            {
+              "lo": 0.0,
+              "hi": 0.1,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.1,
+              "hi": 0.2,
+              "count": 2,
+              "mean_score": 0.19999999999999996,
+              "frequency": 0.0
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.30000000000000004,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.30000000000000004,
+              "hi": 0.4,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.5,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.5,
+              "hi": 0.6000000000000001,
+              "count": 637,
+              "mean_score": 0.5339992150706437,
+              "frequency": 0.7127158555729984
+            },
+            {
+              "lo": 0.6000000000000001,
+              "hi": 0.7000000000000001,
+              "count": 62,
+              "mean_score": 0.6397580645161292,
+              "frequency": 0.5161290322580645
+            },
+            {
+              "lo": 0.7000000000000001,
+              "hi": 0.8,
+              "count": 12,
+              "mean_score": 0.734375,
+              "frequency": 0.4166666666666667
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.9,
+              "count": 1,
+              "mean_score": 0.8075,
+              "frequency": 1.0
+            },
+            {
+              "lo": 0.9,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ]
+        },
+        {
+          "prompt": "plain",
+          "confidence": "stated",
+          "calibration": "temperature",
+          "temperature": 3.4366071132789093,
+          "metrics": {
+            "accuracy": {
+              "value": 0.6918767507002801,
+              "lo": 0.6443390465393516,
+              "hi": 0.742744562683575
+            },
+            "misranking": {
+              "value": 0.41796875,
+              "lo": 0.32142265846736046,
+              "hi": 0.52
+            },
+            "ece": {
+              "value": 0.1777239268314735,
+              "lo": 0.1291338554168822,
+              "hi": 0.22866827998494693
+            },
+            "confidence_ece": {
+              "value": 0.18289424496994003,
+              "lo": 0.13750262986086678,
+              "hi": 0.2325955195483578
+            },
+            "brier": {
+              "value": 0.24700618019891554,
+              "lo": 0.24505177712633094,
+              "hi": 0.248835293679411
+            },
+            "log_loss": {
+              "value": 0.6871573387608535,
+              "lo": 0.6832254325834909,
+              "hi": 0.690820916963333
+            }
+          },
+          "confidence_curve": [
+            {
+              "lo": 0.5,
+              "hi": 0.55,
+              "count": 685,
+              "mean_score": 0.5119072891217253,
+              "frequency": 0.6992700729927007
+            },
+            {
+              "lo": 0.55,
+              "hi": 0.6,
+              "count": 28,
+              "mean_score": 0.565921556265449,
+              "frequency": 0.5
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.65,
+              "count": 1,
+              "mean_score": 0.6028196185134984,
+              "frequency": 1.0
+            },
+            {
+              "lo": 0.65,
+              "hi": 0.7,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.7,
+              "hi": 0.75,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.75,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8500000000000001,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8500000000000001,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 0.95,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.95,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "probability_curve": [
+            {
+              "lo": 0.0,
+              "hi": 0.1,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.1,
+              "hi": 0.2,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.30000000000000004,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.30000000000000004,
+              "hi": 0.4,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.5,
+              "count": 2,
+              "mean_score": 0.40049803008684365,
+              "frequency": 0.0
+            },
+            {
+              "lo": 0.5,
+              "hi": 0.6000000000000001,
+              "count": 711,
+              "mean_score": 0.5137880347172828,
+              "frequency": 0.6905766526019691
+            },
+            {
+              "lo": 0.6000000000000001,
+              "hi": 0.7000000000000001,
+              "count": 1,
+              "mean_score": 0.6028196185134984,
+              "frequency": 1.0
+            },
+            {
+              "lo": 0.7000000000000001,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "change": {
+            "accuracy": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "misranking": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "ece": {
+              "value": 0.0013758876157871636,
+              "lo": -0.025133455616611552,
+              "hi": 0.024806606116283846
+            },
+            "confidence_ece": {
+              "value": 0.009907550292068829,
+              "lo": -0.016588908290191523,
+              "hi": 0.02581284083567977
+            },
+            "brier": {
+              "value": 0.004063016683509363,
+              "lo": -0.00032289764811176054,
+              "hi": 0.008654450863030464
+            },
+            "log_loss": {
+              "value": 0.007737846213135446,
+              "lo": -0.0014124432893853143,
+              "hi": 0.017442667089087486
+            }
+          }
+        },
+        {
+          "prompt": "plain",
+          "confidence": "stated",
+          "calibration": "isotonic",
+          "metrics": {
+            "accuracy": {
+              "value": 0.6890756302521008,
+              "lo": 0.6410560429616807,
+              "hi": 0.7382512449920219
+            },
+            "misranking": {
+              "value": 0.5,
+              "lo": 0.5,
+              "hi": 0.5
+            },
+            "ece": {
+              "value": 0.05048867373036177,
+              "lo": 0.0057622843184890315,
+              "hi": 0.09966428847028282
+            },
+            "confidence_ece": {
+              "value": 0.05048867373036177,
+              "lo": 0.0057622843184890315,
+              "hi": 0.09966428847028282
+            },
+            "brier": {
+              "value": 0.21679951221982172,
+              "lo": 0.20316931465603935,
+              "hi": 0.23010928913184048
+            },
+            "log_loss": {
+              "value": 0.6254868885552676,
+              "lo": 0.5974943393452025,
+              "hi": 0.6528213848779518
+            }
+          },
+          "confidence_curve": [
+            {
+              "lo": 0.5,
+              "hi": 0.55,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.55,
+              "hi": 0.6,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.65,
+              "count": 714,
+              "mean_score": 0.6385869565217391,
+              "frequency": 0.6890756302521008
+            },
+            {
+              "lo": 0.65,
+              "hi": 0.7,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.7,
+              "hi": 0.75,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.75,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8500000000000001,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8500000000000001,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 0.95,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.95,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "probability_curve": [
+            {
+              "lo": 0.0,
+              "hi": 0.1,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.1,
+              "hi": 0.2,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.30000000000000004,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.30000000000000004,
+              "hi": 0.4,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.5,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.5,
+              "hi": 0.6000000000000001,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.6000000000000001,
+              "hi": 0.7000000000000001,
+              "count": 714,
+              "mean_score": 0.6385869565217391,
+              "frequency": 0.6890756302521008
+            },
+            {
+              "lo": 0.7000000000000001,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "change": {
+            "accuracy": {
+              "value": -0.0028011204481792618,
+              "lo": -0.008450704225352101,
+              "hi": 0.0
+            },
+            "misranking": {
+              "value": 0.08203125,
+              "lo": -0.020000000000000018,
+              "hi": 0.17857734153263952
+            },
+            "ece": {
+              "value": -0.12585936548532456,
+              "lo": -0.15163589317129064,
+              "hi": -0.10131381158415247
+            },
+            "confidence_ece": {
+              "value": -0.12249802094750943,
+              "lo": -0.1541631463356772,
+              "hi": -0.10227343298399816
+            },
+            "brier": {
+              "value": -0.026143651295584464,
+              "lo": -0.03597583398618903,
+              "hi": -0.0162748581301294
+            },
+            "log_loss": {
+              "value": -0.05393260399245048,
+              "lo": -0.07444463814758501,
+              "hi": -0.03346406915118739
+            }
+          }
+        }
+      ]
+    },
+    "pointwise-rubric": {
+      "rows": 1450,
+      "instances": 500,
+      "dropped_rows": 0,
+      "true_share": 0.663448275862069,
+      "baseline_prompt": "plain",
+      "prompts": {
+        "plain": {
+          "unreadable": 0,
+          "no_confidence": 0,
+          "said_true_share": 0.9986206896551724,
+          "metrics": {
+            "accuracy": {
+              "value": 0.6648275862068965,
+              "lo": 0.6323016320644258,
+              "hi": 0.6962365783184103
+            },
+            "misranking": {
+              "value": 0.4612546125461255,
+              "lo": 0.3878605531977892,
+              "hi": 0.5360659962818997
+            },
+            "ece": {
+              "value": 0.1511879310344828,
+              "lo": 0.11781266244326129,
+              "hi": 0.181028448629029
+            },
+            "confidence_ece": {
+              "value": 0.15797413793103451,
+              "lo": 0.13135272222618027,
+              "hi": 0.18946882812552562
+            },
+            "brier": {
+              "value": 0.24709150431034485,
+              "lo": 0.24306594089681674,
+              "hi": 0.2516465378691386
+            },
+            "log_loss": {
+              "value": 0.6883880905601676,
+              "lo": 0.6798545872125866,
+              "hi": 0.6983011150792312
+            }
+          }
+        }
+      },
+      "train_rows": 736,
+      "heldout_rows": 714,
+      "heldout_instances": 246,
+      "prompt_selection": {
+        "train_accuracy": {
+          "plain": 0.6385869565217391
+        },
+        "chosen": "plain"
+      },
+      "heldout": [
+        {
+          "prompt": "plain",
+          "confidence": "stated",
+          "calibration": "none",
+          "metrics": {
+            "accuracy": {
+              "value": 0.6918767507002801,
+              "lo": 0.6443390465393516,
+              "hi": 0.742744562683575
+            },
+            "misranking": {
+              "value": 0.41796875,
+              "lo": 0.32142265846736046,
+              "hi": 0.52
+            },
+            "ece": {
+              "value": 0.17634803921568634,
+              "lo": 0.13272071790818485,
+              "hi": 0.2224567039106146
+            },
+            "confidence_ece": {
+              "value": 0.1729866946778712,
+              "lo": 0.13474075135504038,
+              "hi": 0.22033971364295307
+            },
+            "brier": {
+              "value": 0.24294316351540618,
+              "lo": 0.23640393112446215,
+              "hi": 0.24913156737085915
+            },
+            "log_loss": {
+              "value": 0.679419492547718,
+              "lo": 0.6658401831476771,
+              "hi": 0.6922964804251811
+            }
+          },
+          "confidence_curve": [
+            {
+              "lo": 0.5,
+              "hi": 0.55,
+              "count": 501,
+              "mean_score": 0.5242664670658683,
+              "frequency": 0.7365269461077845
+            },
+            {
+              "lo": 0.55,
+              "hi": 0.6,
+              "count": 138,
+              "mean_score": 0.5702898550724637,
+              "frequency": 0.6159420289855072
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.65,
+              "count": 38,
+              "mean_score": 0.6239473684210527,
+              "frequency": 0.5526315789473685
+            },
+            {
+              "lo": 0.65,
+              "hi": 0.7,
+              "count": 23,
+              "mean_score": 0.6719565217391305,
+              "frequency": 0.4782608695652174
+            },
+            {
+              "lo": 0.7,
+              "hi": 0.75,
+              "count": 7,
+              "mean_score": 0.7175,
+              "frequency": 0.5714285714285714
+            },
+            {
+              "lo": 0.75,
+              "hi": 0.8,
+              "count": 4,
+              "mean_score": 0.7725,
+              "frequency": 0.25
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8500000000000001,
+              "count": 3,
+              "mean_score": 0.8025000000000001,
+              "frequency": 1.0
+            },
+            {
+              "lo": 0.8500000000000001,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 0.95,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.95,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "probability_curve": [
+            {
+              "lo": 0.0,
+              "hi": 0.1,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.1,
+              "hi": 0.2,
+              "count": 2,
+              "mean_score": 0.19999999999999996,
+              "frequency": 0.0
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.30000000000000004,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.30000000000000004,
+              "hi": 0.4,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.5,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.5,
+              "hi": 0.6000000000000001,
+              "count": 637,
+              "mean_score": 0.5339992150706437,
+              "frequency": 0.7127158555729984
+            },
+            {
+              "lo": 0.6000000000000001,
+              "hi": 0.7000000000000001,
+              "count": 62,
+              "mean_score": 0.6397580645161292,
+              "frequency": 0.5161290322580645
+            },
+            {
+              "lo": 0.7000000000000001,
+              "hi": 0.8,
+              "count": 12,
+              "mean_score": 0.734375,
+              "frequency": 0.4166666666666667
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.9,
+              "count": 1,
+              "mean_score": 0.8075,
+              "frequency": 1.0
+            },
+            {
+              "lo": 0.9,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ]
+        },
+        {
+          "prompt": "plain",
+          "confidence": "stated",
+          "calibration": "temperature",
+          "temperature": 3.4366071132789093,
+          "metrics": {
+            "accuracy": {
+              "value": 0.6918767507002801,
+              "lo": 0.6443390465393516,
+              "hi": 0.742744562683575
+            },
+            "misranking": {
+              "value": 0.41796875,
+              "lo": 0.32142265846736046,
+              "hi": 0.52
+            },
+            "ece": {
+              "value": 0.1777239268314735,
+              "lo": 0.1291338554168822,
+              "hi": 0.22866827998494693
+            },
+            "confidence_ece": {
+              "value": 0.18289424496994003,
+              "lo": 0.13750262986086678,
+              "hi": 0.2325955195483578
+            },
+            "brier": {
+              "value": 0.24700618019891554,
+              "lo": 0.24505177712633094,
+              "hi": 0.248835293679411
+            },
+            "log_loss": {
+              "value": 0.6871573387608535,
+              "lo": 0.6832254325834909,
+              "hi": 0.690820916963333
+            }
+          },
+          "confidence_curve": [
+            {
+              "lo": 0.5,
+              "hi": 0.55,
+              "count": 685,
+              "mean_score": 0.5119072891217253,
+              "frequency": 0.6992700729927007
+            },
+            {
+              "lo": 0.55,
+              "hi": 0.6,
+              "count": 28,
+              "mean_score": 0.565921556265449,
+              "frequency": 0.5
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.65,
+              "count": 1,
+              "mean_score": 0.6028196185134984,
+              "frequency": 1.0
+            },
+            {
+              "lo": 0.65,
+              "hi": 0.7,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.7,
+              "hi": 0.75,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.75,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8500000000000001,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8500000000000001,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 0.95,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.95,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "probability_curve": [
+            {
+              "lo": 0.0,
+              "hi": 0.1,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.1,
+              "hi": 0.2,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.30000000000000004,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.30000000000000004,
+              "hi": 0.4,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.5,
+              "count": 2,
+              "mean_score": 0.40049803008684365,
+              "frequency": 0.0
+            },
+            {
+              "lo": 0.5,
+              "hi": 0.6000000000000001,
+              "count": 711,
+              "mean_score": 0.5137880347172828,
+              "frequency": 0.6905766526019691
+            },
+            {
+              "lo": 0.6000000000000001,
+              "hi": 0.7000000000000001,
+              "count": 1,
+              "mean_score": 0.6028196185134984,
+              "frequency": 1.0
+            },
+            {
+              "lo": 0.7000000000000001,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "change": {
+            "accuracy": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "misranking": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "ece": {
+              "value": 0.0013758876157871636,
+              "lo": -0.025133455616611552,
+              "hi": 0.024806606116283846
+            },
+            "confidence_ece": {
+              "value": 0.009907550292068829,
+              "lo": -0.016588908290191523,
+              "hi": 0.02581284083567977
+            },
+            "brier": {
+              "value": 0.004063016683509363,
+              "lo": -0.00032289764811176054,
+              "hi": 0.008654450863030464
+            },
+            "log_loss": {
+              "value": 0.007737846213135446,
+              "lo": -0.0014124432893853143,
+              "hi": 0.017442667089087486
+            }
+          }
+        },
+        {
+          "prompt": "plain",
+          "confidence": "stated",
+          "calibration": "isotonic",
+          "metrics": {
+            "accuracy": {
+              "value": 0.6890756302521008,
+              "lo": 0.6410560429616807,
+              "hi": 0.7382512449920219
+            },
+            "misranking": {
+              "value": 0.5,
+              "lo": 0.5,
+              "hi": 0.5
+            },
+            "ece": {
+              "value": 0.05048867373036177,
+              "lo": 0.0057622843184890315,
+              "hi": 0.09966428847028282
+            },
+            "confidence_ece": {
+              "value": 0.05048867373036177,
+              "lo": 0.0057622843184890315,
+              "hi": 0.09966428847028282
+            },
+            "brier": {
+              "value": 0.21679951221982172,
+              "lo": 0.20316931465603935,
+              "hi": 0.23010928913184048
+            },
+            "log_loss": {
+              "value": 0.6254868885552676,
+              "lo": 0.5974943393452025,
+              "hi": 0.6528213848779518
+            }
+          },
+          "confidence_curve": [
+            {
+              "lo": 0.5,
+              "hi": 0.55,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.55,
+              "hi": 0.6,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.65,
+              "count": 714,
+              "mean_score": 0.6385869565217391,
+              "frequency": 0.6890756302521008
+            },
+            {
+              "lo": 0.65,
+              "hi": 0.7,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.7,
+              "hi": 0.75,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.75,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8500000000000001,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8500000000000001,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 0.95,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.95,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "probability_curve": [
+            {
+              "lo": 0.0,
+              "hi": 0.1,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.1,
+              "hi": 0.2,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.30000000000000004,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.30000000000000004,
+              "hi": 0.4,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.5,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.5,
+              "hi": 0.6000000000000001,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.6000000000000001,
+              "hi": 0.7000000000000001,
+              "count": 714,
+              "mean_score": 0.6385869565217391,
+              "frequency": 0.6890756302521008
+            },
+            {
+              "lo": 0.7000000000000001,
+              "hi": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            },
+            {
+              "lo": 0.9,
+              "hi": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "frequency": null
+            }
+          ],
+          "change": {
+            "accuracy": {
+              "value": -0.0028011204481792618,
+              "lo": -0.008450704225352101,
+              "hi": 0.0
+            },
+            "misranking": {
+              "value": 0.08203125,
+              "lo": -0.020000000000000018,
+              "hi": 0.17857734153263952
+            },
+            "ece": {
+              "value": -0.12585936548532456,
+              "lo": -0.15163589317129064,
+              "hi": -0.10131381158415247
+            },
+            "confidence_ece": {
+              "value": -0.12249802094750943,
+              "lo": -0.1541631463356772,
+              "hi": -0.10227343298399816
+            },
+            "brier": {
+              "value": -0.026143651295584464,
+              "lo": -0.03597583398618903,
+              "hi": -0.0162748581301294
+            },
+            "log_loss": {
+              "value": -0.05393260399245048,
+              "lo": -0.07444463814758501,
+              "hi": -0.03346406915118739
+            }
+          }
+        }
+      ]
+    }
+  }
+}
