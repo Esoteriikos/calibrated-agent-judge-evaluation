@@ -12,8 +12,8 @@ from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 
-from .judges import Answer, Judge
-from .models import Instance, Judgment, Run, load_judgments
+from .judges import Answer, Judge, JudgeError
+from .models import Instance, Judgment, Run, drop_torn_line, load_judgments
 
 Progress = Callable[[str], None]
 
@@ -36,6 +36,11 @@ class Task:
     mode: str
     variant: str
     call: Callable[[], Answer]
+
+    @property
+    def key(self) -> tuple[str, str, str, str | None]:
+        """Matches ``Judgment.key``."""
+        return (self.mode, self.variant, self.run.run_id, self.other.run_id if self.other else None)
 
 
 def make_pairs(runs: list[Run], seed: int = 0, max_per_instance: int | None = None) -> list[Pair]:
@@ -88,19 +93,35 @@ def pairwise_tasks(judge: Judge, pairs: Iterable[Pair], variants: list[str]) -> 
     ]
 
 
+@dataclass
+class Outcome:
+    """All judgments on file, and the calls that failed. ``stopped`` means it gave up."""
+
+    judgments: list[Judgment]
+    failures: list[dict[str, str | None]]
+    stopped: bool = False
+
+
 def run_tasks(
     judge: Judge,
     tasks: list[Task],
     out: Path | None = None,
     concurrency: int = 1,
     progress: Progress | None = None,
-) -> list[Judgment]:
+    give_up_after: int = 10,
+) -> Outcome:
     """Make the calls, appending each judgment to ``out`` as soon as it arrives.
 
     A second call with the same ``out`` makes only the calls that are missing. One output
     file holds one judge: a different judge is refused, since scoring would blend the two.
+
+    A failed call is noted and the rest go on. After ``give_up_after`` failures in a row the
+    endpoint is taken to be down and the remaining calls are left for the next run.
     """
-    results = load_judgments(out) if out is not None and out.exists() else []
+    results: list[Judgment] = []
+    if out is not None and out.exists():
+        drop_torn_line(out)  # the process may have died while writing
+        results = load_judgments(out)
     others = {j.judge for j in results} - {judge.name}
     if others:
         raise ValueError(f"{out} already holds judgments from {sorted(others)}; use another folder")
@@ -119,32 +140,44 @@ def run_tasks(
             verdict=ans.positive,
             confidence=ans.confidence,
             logit=ans.logit,
-            pair_id=task.other.run_id if task.other else None,
+            pair_id=task.key[3],
             raw=ans.raw,
             latency_s=round(time.perf_counter() - t0, 4),
             prompt_chars=ans.prompt_chars,
         )
 
-    todo = [
-        t
-        for t in tasks
-        if (t.mode, t.variant, t.run.run_id, t.other.run_id if t.other else None) not in done
-    ]
+    todo = [t for t in tasks if t.key not in done]
+    outcome = Outcome(results, [])
+    in_a_row = 0
     if out is not None:
         out.parent.mkdir(parents=True, exist_ok=True)
     sink = nullcontext() if out is None else out.open("a", encoding="utf-8", newline="\n")
     with sink as f, ThreadPoolExecutor(max_workers=max(1, concurrency)) as pool:
-        futures = [pool.submit(execute, t) for t in todo]
+        futures = {pool.submit(execute, t): t for t in todo}
         try:
             for i, future in enumerate(as_completed(futures), 1):
-                j = future.result()
+                task = futures[future]
+                try:
+                    j = future.result()
+                except JudgeError as e:
+                    names = ("mode", "prompt", "run_id", "pair_id")
+                    outcome.failures.append(
+                        dict(zip(names, task.key, strict=True)) | {"error": str(e)}
+                    )
+                    in_a_row += 1
+                    if progress:
+                        progress(f"{i}/{len(todo)} {task.mode} {task.run.run_id} failed: {e}")
+                    if in_a_row >= give_up_after:
+                        outcome.stopped = True
+                        break
+                    continue
+                in_a_row = 0
                 results.append(j)
                 if f is not None:
                     f.write(json.dumps(j.to_dict(), ensure_ascii=False) + "\n")
                     f.flush()
                 if progress:
                     progress(f"{i}/{len(todo)} {j.mode} {j.variant} {j.run_id} {j.latency_s:.1f}s")
-        except BaseException:
+        finally:
             pool.shutdown(wait=False, cancel_futures=True)
-            raise
-    return results
+    return outcome

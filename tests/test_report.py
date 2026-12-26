@@ -16,7 +16,7 @@ from synthetic import ScriptedJudge, make_runs
 def test_one_issue_is_scored_without_calibration() -> None:
     runs, _ = make_runs(1)
     judge = ScriptedJudge(0.7)
-    metrics = score(run_tasks(judge, pointwise_tasks(judge, runs, ["plain"])), n_boot=10)
+    metrics = score(run_tasks(judge, pointwise_tasks(judge, runs, ["plain"])).judgments, n_boot=10)
     assert "no calibration was fitted" in render_markdown(metrics, {})
 
 

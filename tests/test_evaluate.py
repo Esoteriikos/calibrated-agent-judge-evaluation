@@ -28,13 +28,15 @@ def test_an_interrupted_run_continues_where_it_stopped(tmp_path: Path) -> None:
     tasks = pointwise_tasks(judge, runs, ["plain", "checklist"])
     tasks += pointwise_tasks(judge, runs, ["plain"], instances)
     tasks += pairwise_tasks(judge, make_pairs(runs), ["plain"])
-    done = run_tasks(judge, tasks, out, concurrency=4)
+    done = run_tasks(judge, tasks, out, concurrency=4).judgments
     assert judge.calls == len(tasks) == len(done)
     assert {j.key for j in load_judgments(out)} == {j.key for j in done}
-    assert run_tasks(judge, tasks, out) and judge.calls == len(tasks)
+    assert len(run_tasks(judge, tasks, out).judgments) == judge.calls == len(tasks)
 
 
-def test_a_failed_call_keeps_the_judgments_already_made(tmp_path: Path) -> None:
+def test_a_bug_in_a_judge_is_not_hidden_and_keeps_the_judgments_already_made(
+    tmp_path: Path,
+) -> None:
     runs, _ = make_runs(4)
     out = tmp_path / "judgments.jsonl"
 

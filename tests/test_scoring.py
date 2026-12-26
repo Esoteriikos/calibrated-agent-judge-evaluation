@@ -15,7 +15,7 @@ def _judge_all(judge: ScriptedJudge, n: int = 300) -> list[Judgment]:
     prompts = list(ACCURACY)
     tasks = pointwise_tasks(judge, runs, prompts)
     tasks += pairwise_tasks(judge, make_pairs(runs), prompts)
-    return run_tasks(judge, tasks)
+    return run_tasks(judge, tasks).judgments
 
 
 @pytest.fixture(scope="module")

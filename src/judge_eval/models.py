@@ -147,5 +147,15 @@ def load_instances(path: Path) -> dict[str, Instance]:
     return {d["instance_id"]: Instance.from_dict(d) for d in read_jsonl(path)}
 
 
+def drop_torn_line(path: Path) -> bool:
+    """Cut off a last line that was never finished, so that appending is safe again."""
+    data = path.read_bytes()
+    if not data or data.endswith(b"\n"):
+        return False
+    with path.open("r+b") as f:
+        f.truncate(data.rfind(b"\n") + 1)
+    return True
+
+
 def load_judgments(path: Path) -> list[Judgment]:
     return [Judgment.from_dict(d) for d in read_jsonl(path)]

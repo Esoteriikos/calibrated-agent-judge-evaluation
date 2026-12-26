@@ -129,6 +129,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             base_url=args.base_url,
             limits=limits,
             max_tokens=args.max_tokens,
+            timeout_s=args.timeout,
             extra_body=json.loads(args.extra_body) if args.extra_body else None,
         )
     out = Path(args.out)
@@ -136,8 +137,20 @@ def cmd_run(args: argparse.Namespace) -> int:
     _record_run(out, args, judge, limits)
     progress: Progress | None = _say if args.verbose else None
     path = out / "judgments.jsonl"
-    done = run_tasks(judge, tasks, path, args.concurrency, progress)
-    print(f"{len(done)} judgments by {judge.name} -> {path}")
+    outcome = run_tasks(judge, tasks, path, args.concurrency, progress)
+    print(f"{len(outcome.judgments)} judgments by {judge.name} -> {path}")
+    failed = out / "failed.json"
+    failed.unlink(missing_ok=True)
+    if outcome.failures:
+        failed.write_text(
+            json.dumps(outcome.failures, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+        _say(f"{len(outcome.failures)} calls failed, listed in {failed}")
+        _say(f"last error: {outcome.failures[-1]['error']}")
+        _say("run the same command again to make the missing calls")
+    if outcome.stopped:
+        _say("stopped early: the endpoint kept failing")
+        return 1
     return cmd_score(args)
 
 
@@ -147,6 +160,9 @@ def cmd_score(args: argparse.Namespace) -> int:
     if (out / "run.json").exists():
         provenance = json.loads((out / "run.json").read_text(encoding="utf-8"))
         provenance.pop("judge", None)
+    if (out / "failed.json").exists():
+        failed = json.loads((out / "failed.json").read_text(encoding="utf-8"))
+        provenance["failed_calls"] = len(failed)
     metrics = score(load_judgments(out / "judgments.jsonl"), args.bootstrap, args.seed)
     written = write_results(metrics, provenance, out)
     print(render_markdown(metrics, provenance))
@@ -185,6 +201,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--max-steps", type=int, default=12, help="agent steps shown")
     r.add_argument("--max-patch", type=int, default=5000, help="characters of the patch shown")
     r.add_argument("--max-tokens", type=int, default=32, help="raise for reasoning models")
+    r.add_argument("--timeout", type=float, default=600.0, help="seconds to wait for one reply")
     r.add_argument("--extra-body", help="JSON merged into each request")
     r.add_argument("--hardware", help="recorded in the report, e.g. '1x A100 80GB'")
     r.add_argument("--server", help="recorded in the report, e.g. 'vLLM 0.10'")

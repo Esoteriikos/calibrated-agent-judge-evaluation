@@ -94,6 +94,18 @@ def verdict_logit(tokens: list[dict[str, Any]], label: str, other: str) -> float
     return None
 
 
+class JudgeError(RuntimeError):
+    """The endpoint gave no usable reply to one call."""
+
+
+def _retry_after(r: httpx.Response) -> float:
+    """Seconds the server asked for, at most a minute. Dates are ignored."""
+    try:
+        return min(max(float(r.headers.get("retry-after", 0)), 0.0), 60.0)
+    except ValueError:
+        return 0.0
+
+
 class OpenAIJudge:
     """A model behind any OpenAI-compatible chat endpoint, such as vLLM or a hosted API."""
 
@@ -125,11 +137,14 @@ class OpenAIJudge:
         key = api_key or os.environ.get("JUDGE_API_KEY")
         self._client = httpx.Client(
             timeout=httpx.Timeout(timeout_s, connect=30.0),
+            # The caller decides how many calls run at once; the default would cap it at 100.
+            limits=httpx.Limits(max_connections=None, max_keepalive_connections=None),
             headers={"Authorization": f"Bearer {key}"} if key else {},
             transport=transport,
         )
 
     def _chat(self, messages: list[dict[str, str]]) -> dict[str, Any]:
+        """The first choice of the reply. Retries what may work the second time."""
         last = ""
         attempt = 0
         while attempt < self.retries:
@@ -143,26 +158,34 @@ class OpenAIJudge:
             with_logprobs = self.want_logprobs
             if with_logprobs:
                 body |= {"logprobs": True, "top_logprobs": 20}
+            wait = 0.0
             try:
                 r = self._client.post(f"{self.base_url}/chat/completions", json=body)
-            except httpx.TransportError as e:
+            except httpx.RequestError as e:
                 last = f"{type(e).__name__}: {e}"
             else:
                 if r.is_success:
-                    return r.json()
-                last = f"HTTP {r.status_code}: {r.text[:500]}"
+                    try:
+                        choice = r.json()["choices"][0]
+                        choice["message"]["content"]
+                        return choice
+                    except (ValueError, KeyError, IndexError, TypeError):
+                        last = f"malformed reply: {r.text[:200]!r}"
+                else:
+                    last = f"HTTP {r.status_code}: {r.text[:500]}"
+                    wait = _retry_after(r)
                 if r.status_code == 400 and with_logprobs and "logprob" in r.text.lower():
                     self.want_logprobs = False  # not offered here; use stated confidence
                     continue
-                if r.status_code < 500 and r.status_code not in (408, 429):
+                if 400 <= r.status_code < 500 and r.status_code not in (408, 429):
                     break  # the same request would fail again
             attempt += 1
             if attempt < self.retries:
-                time.sleep(self.backoff_s * 2 ** (attempt - 1))
-        raise RuntimeError(f"judge endpoint {self.base_url} failed: {last}")
+                time.sleep(max(wait, self.backoff_s * 2 ** (attempt - 1)))
+        raise JudgeError(last)
 
     def _ask(self, messages: list[dict[str, str]], positive: str, negative: str) -> Answer:
-        choice = self._chat(messages)["choices"][0]
+        choice = self._chat(messages)
         text = choice["message"].get("content") or ""
         label, conf = parse_answer(text, positive, negative)
         logit = None
