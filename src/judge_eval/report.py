@@ -78,7 +78,8 @@ def render_markdown(metrics: dict[str, Any], provenance: dict[str, Any]) -> str:
             verdict = "A" if mode == "pairwise" else "PASS"
             lines.append(
                 f"- `{v}` answered {verdict} in {p['said_true_share']:.0%} of calls; "
-                f"{p['unreadable']} replies could not be read."
+                f"{p['unreadable']} replies could not be read and {p['no_confidence']} stated no "
+                "confidence, which counts as certain."
             )
         if m["dropped_rows"]:
             lines.append(f"- {m['dropped_rows']} judgments left out: not every prompt has them.")
