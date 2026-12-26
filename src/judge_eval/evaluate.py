@@ -121,7 +121,7 @@ def run_tasks(
     file holds one judge: a different judge is refused, since scoring would blend the two.
 
     A failed call is noted and the rest go on. After ``give_up_after`` failures in a row the
-    endpoint is taken to be down and the remaining calls are left for the next run.
+    endpoint is taken to be down and the calls not yet begun are left for the next run.
     """
     results: list[Judgment] = []
     if out is not None and out.exists():
@@ -161,6 +161,8 @@ def run_tasks(
         futures = {pool.submit(execute, t): t for t in todo}
         try:
             for i, future in enumerate(as_completed(futures), 1):
+                if future.cancelled():
+                    continue
                 task = futures[future]
                 try:
                     j = future.result()
@@ -174,7 +176,9 @@ def run_tasks(
                         progress(f"{i}/{len(todo)} {task.mode} {task.run.run_id} failed: {e}")
                     if in_a_row >= give_up_after:
                         outcome.stopped = True
-                        break
+                        # Calls already under way still count, so stay for their replies.
+                        for waiting in futures:
+                            waiting.cancel()
                     continue
                 in_a_row = 0
                 results.append(j)
