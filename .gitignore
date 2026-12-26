@@ -16,6 +16,7 @@ node_modules/
 /data/*
 !/data/sample/
 /.tmp/
+/PLAN.md
 /models/
 *.pt
 *.safetensors
