@@ -168,6 +168,9 @@ class LogisticCalibrator:
         return sigmoid(self._design(x) @ self.weights)
 
 
+FLAT_SLOPE = 0.01
+
+
 @dataclass
 class WithinIssueRanker:
     """Learns the order from runs of the same issue, then a slope and offset on top.
@@ -204,6 +207,12 @@ class WithinIssueRanker:
         if gaps:
             self.weights = self._solve(np.vstack(gaps), np.array(shares))
         self.outer = LogisticCalibrator(penalty=1e-3).fit(z @ self.weights, truths)
+        if self.outer.weights[1] <= 0:
+            # Over all runs the score can fall with success, because hard issues take more
+            # work. That slope would reverse the order just learned. Keep the order, and let
+            # the probabilities stay close to the base rate: the score says little about them.
+            base = float(np.clip(truths.mean(), 1e-3, 1 - 1e-3))
+            self.outer.weights = np.array([float(logit(base)), FLAT_SLOPE])
         return self
 
     def _solve(self, d: np.ndarray, share: np.ndarray) -> np.ndarray:

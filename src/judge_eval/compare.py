@@ -28,6 +28,7 @@ from .models import Judgment, Run
 from .stats import Interval, bootstrap_difference, bootstrap_metrics
 
 BASE = "plain"
+AGENT_ONLY = "agent's name only"
 SHOWN = (
     ("log_loss", "Log loss"),
     ("confidence_ece", "Confidence ECE"),
@@ -179,7 +180,12 @@ def pointwise_rows(js: list[Judgment], runs: dict[str, Run]) -> Rows:
     ordered = "judge and run features, order learned within issues"
     m[ordered] = Method(np.hstack([signal, features]), "within issue")
     c.append(("Learning the order within issues", "judge and run features", ordered))
-    c.append(("The within-issue order, not the judge alone", "judge, slope and offset", ordered))
+    c.append(("The within-issue order, not the judge alone", "judge, uncalibrated", ordered))
+    names = np.unique(rows.agents)
+    if len(names) > 1:
+        # Agents differ in skill, so naming the agent already ranks runs better than chance.
+        m[AGENT_ONLY] = Method((rows.agents[:, None] == names).astype(float), "logistic")
+        c.append(("The within-issue order, not the agent's name", AGENT_ONLY, ordered))
     return rows
 
 
@@ -240,7 +246,11 @@ def _compare_rows(
     scores = {name: cross_fit(rows, m, assigned) for name, m in rows.methods.items()}
     choices = list(rows.choices)
     fits = ("logistic", "within issue")
-    fitted = [n for n, m in rows.methods.items() if m.fit in fits and not rows.pairwise]
+    fitted = [
+        n
+        for n, m in rows.methods.items()
+        if m.fit in fits and not rows.pairwise and n != AGENT_ONLY
+    ]
     unranked: set[str] = set()
     if not rows.pairwise and len(np.unique(rows.agents)) > 1:
         for name in fitted:
