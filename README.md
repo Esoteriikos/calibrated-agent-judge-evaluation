@@ -33,34 +33,25 @@ For a hosted provider, copy `.env.example` to `.env`, fill it in, and use `uv ru
 
 ## Results
 
-**What it found with the patch heuristic, a judge that uses no model.** Brackets are 95% intervals over issues.
+**The baseline without a model.** These results are for the patch heuristic, which judges a run by its patch and its exit status. It was measured on 1,450 SWE-bench Verified runs by three agents and 1,980 SWE-agent runs with Llama 3 models. Brackets are 95% intervals over issues.
 
 - **It sets the bar a judge has to clear.** On SWE-bench Verified, with runs by three agents, knowing only which agent made a run misranks 23% [17%, 29%] of the pairs of a resolved and an unresolved run. A judge adds information about the run itself only below that.
-- **Learning the order within issues ranks better than a plain regression.** On the same runs and the same inputs, misranking falls from 59% [51%, 66%] to 34% [28%, 40%].
-- **An offset repairs overconfidence that a temperature leaves in place.** Confidence error falls from 0.16 to 0.05 on SWE-bench Verified and from 0.25 to 0.06 on the SWE-agent runs.
+- **On SWE-bench Verified, learning the order within issues ranks better than a plain regression.** With the same inputs, misranking falls from 59% [51%, 66%] to 34% [28%, 40%].
+- **An offset repairs overconfidence that a temperature leaves in place.** Next to a temperature alone, confidence error falls from 0.16 to 0.05 on SWE-bench Verified and from 0.25 to 0.06 on the SWE-agent runs.
 - **It pins down where a judge is fooled.** On the SWE-agent runs, the heuristic accepts 76% [71%, 80%] of near misses, failed patches at the same lines as the reference, against 44% of the other failed runs.
 
-**The client keeps up with the server.** With 256 calls in flight against a server that takes one second to reply, it makes 242 calls per second, 94% of the most possible, on a 4-core GitHub Actions runner ([data](results/client-load/github-actions-ubuntu.json)).
+**The client keeps up with the server.** With 256 calls in flight against a stand-in server that runs no model and replies after one second, it makes 242 calls per second, 94% of the most possible, on a 4-core GitHub Actions runner ([data](results/client-load/github-actions-ubuntu.json)).
 
 Full tables: [choices](results/heuristic/choices.md) and [failures](results/heuristic/failures.md) on SWE-bench Verified, [choices](results/heuristic-rebench/choices.md) and [failures](results/heuristic-rebench/failures.md) on the SWE-agent runs.
 
-### Judges
+The heuristic's own scores, before any calibration, on the held-out half of the issues, pointwise with a rubric. Lower is better for misranking and confidence error. It runs no model, so the numbers are the same on any hardware.
 
-Pointwise with a rubric, plain prompt, on the held-out half of the issues. Lower is better for misranking and confidence error.
+| Runs | Judge | Accuracy | Misranking | Confidence error | Commit |
+|---|---|---|---|---|---|
+| SWE-bench Verified | Patch heuristic, no model | 0.692 [0.644, 0.743] | 0.418 [0.321, 0.520] | 0.173 [0.135, 0.220] | b88eea9 |
+| SWE-agent | Patch heuristic, no model | 0.554 [0.510, 0.594] | 0.288 [0.194, 0.400] | 0.239 [0.209, 0.272] | b88eea9 |
 
-| Runs | Judge | Confidence | Accuracy | Misranking | Confidence error | Hardware | Commit | Command |
-|---|---|---|---|---|---|---|---|---|
-| SWE-bench Verified | Patch heuristic (baseline) | stated | 0.692 [0.644, 0.743] | 0.418 [0.321, 0.520] | 0.173 [0.135, 0.220] | any | b88eea9 | A |
-| SWE-bench Verified | Qwen2.5-Coder-32B | stated | | | | | | C |
-| SWE-bench Verified | Qwen2.5-Coder-32B | token, temperature | | | | | | C |
-| SWE-bench Verified | Qwen2.5-Coder-32B | token, isotonic | | | | | | C |
-| SWE-bench Verified | phi-4 | stated | | | | | | D |
-| SWE-bench Verified | phi-4 | token, temperature | | | | | | D |
-| SWE-agent runs | Patch heuristic (baseline) | stated | 0.554 [0.510, 0.594] | 0.288 [0.194, 0.400] | 0.239 [0.209, 0.272] | any | b88eea9 | B |
-| SWE-agent runs | Qwen2.5-Coder-32B | token, temperature | | | | | | C |
-| SWE-agent runs | phi-4 | token, temperature | | | | | | D |
-
-Get the runs:
+To reproduce the baseline, get the runs:
 
 ```
 uv sync --extra rebench
@@ -68,27 +59,18 @@ uv run judge-eval fetch --instances 500
 uv run judge-eval fetch --source rebench --instances 500 --out data/rebench/runs.jsonl
 ```
 
-Commands A and B:
+Then judge, compare and catalogue them:
 
 ```
 uv run judge-eval run --judge heuristic --runs data/runs/runs.jsonl --out results/heuristic
 uv run judge-eval run --judge heuristic --runs data/rebench/runs.jsonl --out results/heuristic-rebench
-```
-
-Commands C and D, each with its model being served. The [GPU runbook](docs/gpu-runbook.md) has the server commands and hardware.
-
-```
-scripts/judge_all.sh Qwen/Qwen2.5-Coder-32B-Instruct qwen2.5-coder-32b "GPU name and count" "vLLM version"
-AGAINST=qwen2.5-coder-32b scripts/judge_all.sh microsoft/phi-4 phi-4 "GPU name and count" "vLLM version"
-```
-
-The findings above come from `compare` and `failures` on the folders of A and B:
-
-```
 uv run judge-eval compare --out results/heuristic --fit-on results/heuristic-rebench
 uv run judge-eval compare --out results/heuristic-rebench --fit-on results/heuristic
+uv run judge-eval failures --out results/heuristic
 uv run judge-eval failures --out results/heuristic-rebench
 ```
+
+The [GPU runbook](docs/gpu-runbook.md) has the server and judge commands for Qwen2.5-Coder-32B and phi-4 on the same runs.
 
 ## Design
 
@@ -118,7 +100,7 @@ uv run judge-eval failures --out results/heuristic-rebench
 - **Resampling the judge many times for a confidence.** It multiplies the cost, and the token probability already gives one.
 - **Fine-tuning a judge.** It needs far more labelled runs than a calibration map.
 
-The [write-up](docs/writeup.md) covers the question, the reasoning and the trade-offs in full.
+The [write-up](docs/writeup.md) covers the question, the reasoning and the measured results in full.
 
 ## Licence
 
