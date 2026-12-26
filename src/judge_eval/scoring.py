@@ -37,6 +37,7 @@ class Table:
     token_logits: np.ndarray | None
     train: np.ndarray
     unreadable: int
+    no_confidence: int
 
     @classmethod
     def build(cls, js: list[Judgment], train_ids: set[str]) -> Table:
@@ -55,6 +56,7 @@ class Table:
             token_logits=logits,
             train=np.array([j.instance_id in train_ids for j in js], dtype=bool),
             unreadable=sum(j.verdict is None for j in js),
+            no_confidence=sum(j.verdict is not None and j.confidence is None for j in js),
         )
 
 
@@ -116,6 +118,7 @@ def _score_mode(
         "prompts": {
             v: {
                 "unreadable": t.unreadable,
+                "no_confidence": t.no_confidence,
                 "said_true_share": float((t.stated > 0.5).mean()),
                 "metrics": summary(t.instance_ids, t.stated, t.truths),
             }

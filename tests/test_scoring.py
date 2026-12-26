@@ -89,8 +89,15 @@ def test_unreadable_replies_are_counted_and_missing_rows_are_dropped() -> None:
     js = _judge_all(ScriptedJudge(ACCURACY), n=30)
     first = next(j for j in js if j.mode == "pointwise-rubric" and j.variant == "plain")
     first.verdict = first.confidence = None
-    lost = next(j for j in js if j.mode == "pointwise-rubric" and j.run_id != first.run_id)
+    second = next(j for j in js if j.key[:2] == first.key[:2] and j is not first)
+    second.confidence = None
+    lost = next(
+        j
+        for j in js
+        if j.mode == "pointwise-rubric" and j.run_id not in (first.run_id, second.run_id)
+    )
     js.remove(lost)
     m = score(js, n_boot=10)["modes"]["pointwise-rubric"]
     assert m["prompts"]["plain"]["unreadable"] == 1
+    assert m["prompts"]["plain"]["no_confidence"] == 1
     assert m["rows"] == 89 and m["dropped_rows"] == 1
