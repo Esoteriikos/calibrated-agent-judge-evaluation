@@ -7,7 +7,7 @@ import pytest
 
 from judge_eval.cli import main
 from judge_eval.evaluate import pointwise_tasks, run_tasks
-from judge_eval.models import write_jsonl
+from judge_eval.models import load_judgments, write_jsonl
 from judge_eval.report import render_markdown
 from judge_eval.scoring import score
 from synthetic import ScriptedJudge, make_runs
@@ -38,6 +38,7 @@ def test_command_line_writes_a_complete_results_folder(tmp_path: Path) -> None:
     saved = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
     assert set(saved["modes"]) == {"pointwise-rubric", "pointwise-reference", "pairwise"}
     assert saved["provenance"]["limits"]["steps"] == 12
+    assert saved["provenance"]["speed"][0]["calls"] == len(load_judgments(out / "judgments.jsonl"))
     assert all((out / f).stat().st_size for f in ("report.md", "calibration.png", "methods.png"))
     json.loads((out / "metrics.json").read_text(), parse_constant=pytest.fail)  # no NaN
     with pytest.raises(SystemExit, match="other size limits"):

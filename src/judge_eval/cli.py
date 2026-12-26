@@ -7,6 +7,7 @@ import json
 import platform
 import subprocess
 import sys
+import time
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -85,9 +86,25 @@ def _record_run(out: Path, args: argparse.Namespace, judge: Judge, limits: Rende
         "software": f"judge-eval {__version__}, Python {platform.python_version()}",
         "limits": asdict(limits),
         "commands": commands if command in commands else [*commands, command],
+        "speed": old.get("speed", []),
     }
     out.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
+    _replace_json(path, record)
+
+
+def _replace_json(path: Path, value: Any) -> None:
+    """Write beside the file, then swap, so that a crash never leaves half a file."""
+    part = path.with_suffix(".part")
+    part.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
+    part.replace(path)
+
+
+def _record_speed(out: Path, calls: int, seconds: float, concurrency: int) -> None:
+    record = _record_of(out)
+    rate = round(calls / seconds, 2)
+    entry = {"calls": calls, "seconds": round(seconds, 1), "concurrency": concurrency}
+    record["speed"].append(entry | {"calls_per_second": rate})
+    _replace_json(out / "run.json", record)
 
 
 def cmd_fetch(args: argparse.Namespace) -> int:
@@ -160,7 +177,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     _record_run(out, args, judge, limits)
     progress: Progress | None = _say if args.verbose else None
     path = out / "judgments.jsonl"
+    before = len(load_judgments(path)) if path.exists() else 0
+    t0 = time.perf_counter()
     outcome = run_tasks(judge, tasks, path, args.concurrency, progress)
+    if (made := len(outcome.judgments) - before) > 0:
+        _record_speed(out, made, time.perf_counter() - t0, args.concurrency)
     print(f"{len(outcome.judgments)} judgments by {judge.name} -> {path}")
     failed = out / "failed.json"
     failed.unlink(missing_ok=True)
