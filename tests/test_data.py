@@ -4,7 +4,14 @@ import httpx
 import pytest
 
 from judge_eval import data
-from judge_eval.data import MissingLabelError, parse_trajectory, trim_runs
+from judge_eval.data import (
+    MissingLabelError,
+    parse_trajectory,
+    read_diff,
+    recover_patch,
+    trim_runs,
+)
+from judge_eval.models import Step
 
 DIFF = "diff --git a/pkg/a.py b/pkg/a.py\n--- a/pkg/a.py\n+++ b/pkg/a.py\n@@ -1 +1 @@\n-x\n+y\n"
 
@@ -54,6 +61,40 @@ def test_a_diff_from_history_is_not_the_patch() -> None:
     old = DIFF.replace("+y", "+old")
     run = parse_trajectory(_doc(1, "", ("git diff", DIFF), ("git show HEAD~1", old)), "m")
     assert run.patch == DIFF
+
+
+LONG = """diff --git a/x.py b/x.py
+index 111..222 100644
+--- a/x.py
++++ b/x.py
+@@ -1,4 +1,5 @@
+ a
+-b
++c
++d
+ e
+ 
+"""
+
+
+def _patch(*outputs: str) -> str:
+    return recover_patch([Step("cat patch.txt", o) for o in outputs])
+
+
+def test_a_patch_seen_only_in_part_is_not_the_patch() -> None:
+    head = "\n".join(LONG.splitlines()[:7])
+    assert read_diff(head)[1] is False
+    assert _patch(head) == ""
+    assert _patch(LONG, head) == LONG  # the later view is the start of the same patch
+    assert _patch(LONG, head + "\n---\n+d\n e") == LONG
+    # The file changed after the whole diff was printed, so the final patch was never shown.
+    assert _patch(LONG, head.replace("222", "333")) == ""
+
+
+def test_text_around_a_diff_is_left_out() -> None:
+    assert _patch("Exit code: 0\n\n" + LONG + "3 patch.txt\n") == LONG
+    assert _patch(LONG.rstrip()) == LONG  # blank context at the end was stripped
+    assert _patch("diff --git a/x b/x\nnothing more") == ""
 
 
 def test_two_commands_in_one_message_keep_their_own_outputs() -> None:

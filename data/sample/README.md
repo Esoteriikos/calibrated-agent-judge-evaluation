@@ -1,6 +1,6 @@
 # Sample runs
 
-36 agent runs: 3 agents on 12 SWE-bench Verified issues, drawn with seed 0.
+35 agent runs: 3 agents on 12 SWE-bench Verified issues, drawn with seed 0.
 
 ```
 uv run judge-eval fetch --instances 12 --trim --out data/sample/runs.jsonl
