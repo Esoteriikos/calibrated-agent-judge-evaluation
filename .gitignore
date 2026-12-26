@@ -12,6 +12,7 @@ build/
 node_modules/
 *.log
 results/raw/
+results/sample-*/
 data/*
 !data/sample/
 models/
