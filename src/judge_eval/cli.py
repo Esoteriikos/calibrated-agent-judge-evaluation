@@ -1,0 +1,207 @@
+"""Command line: fetch trajectories, run a judge over them, score the judgments."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import platform
+import subprocess
+import sys
+from dataclasses import asdict
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from . import __version__
+from .data import (
+    TRAJ_REPO,
+    TRAJ_REVISION,
+    MissingLabelError,
+    fetch_instances,
+    fetch_runs,
+    trim_runs,
+)
+from .evaluate import Progress, Task, make_pairs, pairwise_tasks, pointwise_tasks, run_tasks
+from .judges import HeuristicJudge, Judge, OpenAIJudge
+from .models import MODES, load_instances, load_judgments, load_runs, write_jsonl
+from .prompts import VARIANTS
+from .render import RenderLimits
+from .report import render_markdown, write_results
+from .scoring import score
+
+SAMPLE = Path("data/sample/runs.jsonl")
+
+
+def _say(message: str) -> None:
+    print(message, file=sys.stderr, flush=True)
+
+
+def _choices(value: str, allowed: tuple[str, ...]) -> list[str]:
+    names = allowed if value == "all" else tuple(v.strip() for v in value.split(","))
+    unknown = [n for n in names if n not in allowed]
+    if unknown:
+        raise SystemExit(f"unknown {', '.join(unknown)}; choose from {', '.join(allowed)} or all")
+    return list(names)
+
+
+def _commit() -> str:
+    try:
+        out = subprocess.run(
+            ["git", "describe", "--always", "--dirty"], capture_output=True, text=True, check=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+    return out.stdout.strip()
+
+
+def _record_run(out: Path, args: argparse.Namespace, judge: Judge, limits: RenderLimits) -> None:
+    """Keep what produced the judgments next to them. A resumed run adds its command."""
+    path = out / "run.json"
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if old and old["limits"] != asdict(limits):
+        raise SystemExit(f"{out} was run with other size limits: {old['limits']}")
+    if old and old["runs"] != Path(args.runs).as_posix():
+        raise SystemExit(f"{out} was run on {old['runs']}")
+    command = "judge-eval " + subprocess.list2cmdline(args.argv)
+    commands = old.get("commands", [])
+    record = {
+        "judge": judge.name,
+        "runs": Path(args.runs).as_posix(),
+        "hardware": args.hardware or old.get("hardware", ""),
+        "server": args.server or old.get("server", ""),
+        "commit": _commit(),
+        "started": old.get("started") or datetime.now(UTC).isoformat(timespec="seconds"),
+        "software": f"judge-eval {__version__}, Python {platform.python_version()}",
+        "limits": asdict(limits),
+        "commands": commands if command in commands else [*commands, command],
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def cmd_fetch(args: argparse.Namespace) -> int:
+    models = [m.strip() for m in args.models.split(",") if m.strip()]
+    cache, out = Path(args.cache), Path(args.out)
+    try:
+        runs = fetch_runs(models, args.instances, cache, seed=args.seed, progress=_say)
+    except MissingLabelError as e:
+        raise SystemExit(str(e)) from e
+    if args.trim:
+        runs = trim_runs(runs)
+    write_jsonl(out, [r.to_dict() for r in runs])
+    instances = fetch_instances({r.instance_id for r in runs}, cache)
+    write_jsonl(out.with_name("instances.jsonl"), [i.to_dict() for i in instances.values()])
+    print(
+        f"{len(runs)} runs of {len(instances)} issues, {sum(r.resolved for r in runs)} resolved, "
+        f"{sum(not r.patch for r in runs)} without a patch -> {out}"
+    )
+    print(f"source: {TRAJ_REPO} at {TRAJ_REVISION[:12]}")
+    return 0
+
+
+def _tasks(args: argparse.Namespace, judge: Judge) -> list[Task]:
+    runs = load_runs(Path(args.runs))
+    variants = _choices(args.prompts, tuple(VARIANTS))
+    tasks: list[Task] = []
+    for mode in _choices(args.modes, MODES):
+        if mode == "pairwise":
+            pairs = make_pairs(runs, seed=args.seed, max_per_instance=args.max_pairs)
+            tasks += pairwise_tasks(judge, pairs, variants)
+        elif mode == "pointwise-reference":
+            instances = load_instances(Path(args.runs).with_name("instances.jsonl"))
+            tasks += pointwise_tasks(judge, runs, variants, instances)
+        else:
+            tasks += pointwise_tasks(judge, runs, variants)
+    return tasks
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    limits = RenderLimits(args.max_problem, args.max_steps, patch=args.max_patch)
+    judge: Judge
+    if args.judge == "heuristic":
+        judge = HeuristicJudge()
+        args.prompts = "plain"  # it reads the patch, not the prompt
+    else:
+        if not args.model:
+            raise SystemExit("--model is required: the name the endpoint serves")
+        judge = OpenAIJudge(
+            args.model,
+            base_url=args.base_url,
+            limits=limits,
+            max_tokens=args.max_tokens,
+            extra_body=json.loads(args.extra_body) if args.extra_body else None,
+        )
+    out = Path(args.out)
+    tasks = _tasks(args, judge)
+    _record_run(out, args, judge, limits)
+    progress: Progress | None = _say if args.verbose else None
+    path = out / "judgments.jsonl"
+    done = run_tasks(judge, tasks, path, args.concurrency, progress)
+    print(f"{len(done)} judgments by {judge.name} -> {path}")
+    return cmd_score(args)
+
+
+def cmd_score(args: argparse.Namespace) -> int:
+    out = Path(args.out)
+    provenance: dict[str, Any] = {}
+    if (out / "run.json").exists():
+        provenance = json.loads((out / "run.json").read_text(encoding="utf-8"))
+        provenance.pop("judge", None)
+    metrics = score(load_judgments(out / "judgments.jsonl"), args.bootstrap, args.seed)
+    written = write_results(metrics, provenance, out)
+    print(render_markdown(metrics, provenance))
+    print("wrote " + ", ".join(p.as_posix() for p in written))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="judge-eval", description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    f = sub.add_parser("fetch", help="download agent runs with known outcomes")
+    f.add_argument("--models", default="claude-4.5-haiku-high,gpt-5-mini,gpt-5.2-high")
+    f.add_argument("--instances", type=int, default=100, help="number of issues")
+    f.add_argument("--seed", type=int, default=0, help="which issues are drawn")
+    f.add_argument("--cache", default="data/cache")
+    f.add_argument("--out", default="data/runs/runs.jsonl")
+    f.add_argument("--trim", action="store_true", help="shorten steps, for the committed sample")
+    f.set_defaults(fn=cmd_fetch)
+
+    scoring = argparse.ArgumentParser(add_help=False)
+    scoring.add_argument("--out", required=True, help="results folder")
+    scoring.add_argument("--bootstrap", type=int, default=1000)
+    scoring.add_argument("--seed", type=int, default=0, help="split, pair order and bootstrap")
+
+    r = sub.add_parser("run", parents=[scoring], help="judge the runs, then score")
+    r.add_argument("--runs", default=str(SAMPLE))
+    r.add_argument("--judge", choices=("openai", "heuristic"), default="openai")
+    r.add_argument("--model", help="model name at the endpoint")
+    r.add_argument("--base-url", help="default $JUDGE_BASE_URL, then a local vLLM server")
+    r.add_argument("--modes", default="all", help="comma-separated: " + ", ".join(MODES))
+    r.add_argument("--prompts", default="all", help="comma-separated: " + ", ".join(VARIANTS))
+    r.add_argument("--concurrency", type=int, default=8, help="requests in flight")
+    r.add_argument("--max-pairs", type=int, help="pairs per issue in pairwise mode")
+    r.add_argument("--max-problem", type=int, default=3000, help="characters of the issue shown")
+    r.add_argument("--max-steps", type=int, default=12, help="agent steps shown")
+    r.add_argument("--max-patch", type=int, default=5000, help="characters of the patch shown")
+    r.add_argument("--max-tokens", type=int, default=32, help="raise for reasoning models")
+    r.add_argument("--extra-body", help="JSON merged into each request")
+    r.add_argument("--hardware", help="recorded in the report, e.g. '1x A100 80GB'")
+    r.add_argument("--server", help="recorded in the report, e.g. 'vLLM 0.10'")
+    r.add_argument("-v", "--verbose", action="store_true")
+    r.set_defaults(fn=cmd_run)
+
+    s = sub.add_parser("score", parents=[scoring], help="score a results folder again")
+    s.set_defaults(fn=cmd_score)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    args = build_parser().parse_args(argv)
+    args.argv = argv
+    return int(args.fn(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
