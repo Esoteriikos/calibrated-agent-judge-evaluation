@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import random
+import threading
 import time
 from collections import defaultdict
 from collections.abc import Callable, Iterable
@@ -151,18 +152,36 @@ def run_tasks(
             prompt_chars=ans.prompt_chars,
         )
 
+    stop = threading.Event()
+    lock = threading.Lock()
+    in_a_row = 0
+
+    def guarded(task: Task) -> Judgment | None:
+        """Counted here, not where replies are collected, so a dead server gets few calls."""
+        nonlocal in_a_row
+        if stop.is_set():
+            return None
+        try:
+            j = execute(task)
+        except JudgeError:
+            with lock:
+                in_a_row += 1
+                if in_a_row >= give_up_after:
+                    stop.set()
+            raise
+        with lock:
+            in_a_row = 0
+        return j
+
     todo = [t for t in tasks if t.key not in done]
     outcome = Outcome(results, [])
-    in_a_row = 0
     if out is not None:
         out.parent.mkdir(parents=True, exist_ok=True)
     sink = nullcontext() if out is None else out.open("a", encoding="utf-8", newline="\n")
     with sink as f, ThreadPoolExecutor(max_workers=max(1, concurrency)) as pool:
-        futures = {pool.submit(execute, t): t for t in todo}
+        futures = {pool.submit(guarded, t): t for t in todo}
         try:
             for i, future in enumerate(as_completed(futures), 1):
-                if future.cancelled():
-                    continue
                 task = futures[future]
                 try:
                     j = future.result()
@@ -171,16 +190,11 @@ def run_tasks(
                     outcome.failures.append(
                         dict(zip(names, task.key, strict=True)) | {"error": str(e)}
                     )
-                    in_a_row += 1
                     if progress:
                         progress(f"{i}/{len(todo)} {task.mode} {task.run.run_id} failed: {e}")
-                    if in_a_row >= give_up_after:
-                        outcome.stopped = True
-                        # Calls already under way still count, so stay for their replies.
-                        for waiting in futures:
-                            waiting.cancel()
                     continue
-                in_a_row = 0
+                if j is None:
+                    continue
                 results.append(j)
                 if f is not None:
                     f.write(json.dumps(j.to_dict(), ensure_ascii=False) + "\n")
@@ -189,4 +203,5 @@ def run_tasks(
                     progress(f"{i}/{len(todo)} {j.mode} {j.variant} {j.run_id} {j.latency_s:.1f}s")
         finally:
             pool.shutdown(wait=False, cancel_futures=True)
+    outcome.stopped = stop.is_set()
     return outcome

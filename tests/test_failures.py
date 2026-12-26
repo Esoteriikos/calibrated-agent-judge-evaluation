@@ -97,7 +97,9 @@ def test_a_server_that_dies_stops_the_run_and_a_restart_finishes_it(tmp_path: Pa
         kept = load_judgments(out / "judgments.jsonl")
         assert len(kept) == 50 and not (out / "report.md").exists()
         assert len(json.loads((out / "failed.json").read_text())) >= 10
-        assert server.requests < 80  # it gave up instead of trying all 120
+        # It gave up: ten failures in a row, one more call for each of the 3 other workers, and
+        # up to nine failures before the last good reply came in and restarted the count.
+        assert 60 <= server.requests <= 50 + 9 + 10 + 3
 
         server.behaviour = lambda n, _: OK
         before = server.requests
