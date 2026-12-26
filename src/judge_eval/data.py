@@ -35,6 +35,11 @@ ROWS_URL = "https://datasets-server.huggingface.co/rows"
 
 # These print diffs of commits that were there before the agent started.
 HISTORY = re.compile(r"\bgit\s+(?:show|log|blame)\b")
+HUNK_HEADER = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
+DIFF_HEADER = re.compile(
+    r"^(diff --git |index |--- |\+\+\+ |new file|deleted file|old mode|new mode|similarity|rename |"
+    r"copy |Binary files |\\ No newline)"
+)
 DIFF_START = re.compile(r"^diff --git ", re.MULTILINE)
 
 
@@ -108,14 +113,66 @@ def _commands_of(message: dict[str, Any]) -> list[str]:
     return [block.group(1).strip() if block else content.strip()[:300]]
 
 
-def _patch_from_observation(text: str) -> str:
+def read_diff(text: str) -> tuple[list[str], bool] | None:
+    """The first diff in some command output, and whether it is all there.
+
+    Hunk headers say how many lines follow, which tells a diff cut short by ``head`` from a
+    whole one and leaves out whatever was printed after it.
+    """
     m = DIFF_START.search(text)
     if not m:
-        return ""
-    patch = text[m.start() :]
-    # Strip trailing wrapper tags some agents print around command output.
-    patch = re.sub(r"\n</output>.*$", "", patch, flags=re.DOTALL)
-    return patch.strip() + "\n"
+        return None
+    lines: list[str] = []
+    old = new = 0  # lines the current hunk still owes
+    hunks = 0
+    for line in text[m.start() :].splitlines():
+        if old > 0 or new > 0:
+            if line[:1] not in ("", " ", "+", "-", "\\"):
+                return lines, False
+            old -= line[:1] in ("", " ", "-")
+            new -= line[:1] in ("", " ", "+")
+        elif h := HUNK_HEADER.match(line):
+            old, new = int(h[1] or 1), int(h[2] or 1)
+            hunks += 1
+        elif not DIFF_HEADER.match(line):
+            break
+        lines.append(line)
+    # Blank context lines at the very end are lost when output is stripped.
+    if old == new and 0 < old <= 3:
+        lines += [" "] * old
+        old = new = 0
+    return lines, hunks > 0 and old <= 0 and new <= 0
+
+
+def _same_patch(view: list[str], whole: list[str]) -> bool:
+    """Whether a view cut short shows the same patch. ``index`` lines hash the file contents."""
+    hashes = [line for line in view if line.startswith("index ")]
+    if hashes:
+        return set(hashes) <= set(whole)
+    return whole[: len(view) - 1] == view[:-1]  # the last line may itself be cut
+
+
+def recover_patch(steps: list[Step]) -> str:
+    """The last whole diff the agent printed, or nothing.
+
+    If the agent looked again later at only the start of its patch, that view must agree with
+    the whole diff. Otherwise the whole one is out of date and the final patch is unknown.
+    """
+    partial: list[list[str]] = []
+    for step in reversed(steps):
+        if HISTORY.search(step.command):
+            continue
+        found = read_diff(step.observation)
+        if found is None:
+            continue
+        lines, whole = found
+        if not whole:
+            partial.append(lines)
+        elif all(_same_patch(view, lines) for view in partial):
+            return "\n".join(lines) + "\n"
+        else:
+            return ""
+    return ""
 
 
 class MissingLabelError(ValueError):
@@ -152,12 +209,7 @@ def parse_trajectory(doc: dict[str, Any], model: str) -> Run:
         patch += "\n"
     else:
         source = "trajectory"
-        for step in reversed(steps):
-            if HISTORY.search(step.command):
-                continue
-            patch = _patch_from_observation(step.observation)
-            if patch:
-                break
+        patch = recover_patch(steps)
     instance_id = str(doc.get("instance_id") or "")
     return Run(
         run_id=f"{model}/{instance_id}",
@@ -182,7 +234,8 @@ def fetch_runs(
     """Download ``n_instances`` instances shared by all ``models`` and parse their runs.
 
     Instances are chosen by a seeded shuffle of the sorted shared ids, so the same seed
-    gives the same sample on any machine.
+    gives the same sample on any machine. A run whose final patch the trajectory never shows
+    in full is left out: the judge would be asked about something it cannot see.
     """
     with _client() as client:
         files = list_trajectory_files(client)
@@ -197,10 +250,17 @@ def fetch_runs(
         with ThreadPoolExecutor(max_workers=8) as pool:
             paths = pool.map(lambda w: download_trajectory(client, w[0], cache_dir), wanted)
             runs: list[Run] = []
-            for (_, model), path in zip(wanted, paths, strict=True):
-                runs.append(parse_trajectory(json.loads(path.read_text(encoding="utf-8")), model))
-                if progress and len(runs) % 50 == 0:
-                    progress(f"{len(runs)}/{len(wanted)} trajectories")
+            unseen: list[Run] = []
+            for i, ((_, model), path) in enumerate(zip(wanted, paths, strict=True), 1):
+                run = parse_trajectory(json.loads(path.read_text(encoding="utf-8")), model)
+                (runs if run.patch else unseen).append(run)
+                if progress and i % 50 == 0:
+                    progress(f"{i}/{len(wanted)} trajectories")
+    if progress and unseen:
+        progress(
+            f"left out {len(unseen)} runs whose final patch is not shown in full, "
+            f"{sum(r.resolved for r in unseen)} of them resolved"
+        )
     return runs
 
 
