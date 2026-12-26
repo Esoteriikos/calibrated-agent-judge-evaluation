@@ -24,6 +24,9 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/Esoteriikos/calibrated-agent-judge-evaluation"
 
+[project.scripts]
+judge-eval = "judge_eval.cli:main"
+
 [dependency-groups]
 dev = [
   "pytest>=8.0",
