@@ -6,14 +6,14 @@ The runs are public [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent
 
 ## Quickstart
 
-Install [uv](https://docs.astral.sh/uv/), then score the patch heuristic on the 36 runs in `data/sample`:
+Install [uv](https://docs.astral.sh/uv/), then score the patch heuristic on the 35 runs in `data/sample`:
 
 ```
 uv sync
 uv run judge-eval run --judge heuristic --out results/sample-heuristic
 ```
 
-This prints the report and writes `report.md`, `metrics.json`, `judgments.jsonl`, `run.json` and two plots to the results folder. The sample shows how the tool works. It has only 12 issues, so its intervals are too wide to conclude anything.
+This prints the report and writes `report.md`, `metrics.json`, `judgments.jsonl`, `run.json` and two plots to the results folder. The sample covers 12 issues and shows every part of the report. The full set below covers 500.
 
 To judge with a model, start any OpenAI-compatible server and name the model it serves:
 
@@ -26,7 +26,7 @@ For a hosted provider, copy `.env.example` to `.env`, fill it in, and use `uv ru
 
 ## Results
 
-Data: 1,500 runs, three agents on all 500 issues. The agents' outcomes differ on 150 issues, which gives 300 pairs of a resolved and an unresolved run.
+Data: 1,450 runs by three agents on all 500 issues. The agents' outcomes differ on 140 issues, which gives 271 pairs of a resolved and an unresolved run. Labels are the official test results, and every patch is recovered whole.
 
 ```
 uv run judge-eval fetch --instances 500
@@ -50,7 +50,7 @@ Command A:
 uv run judge-eval run --judge heuristic --runs data/runs/runs.jsonl --out results/heuristic
 ```
 
-Command B, with the vLLM server above running. It makes about 9,900 calls: three modes and three prompts.
+Command B, with the vLLM server above running.
 
 ```
 uv run judge-eval run --model Qwen/Qwen2.5-Coder-32B-Instruct --runs data/runs/runs.jsonl --concurrency 64 --hardware "GPU name and count" --server "vLLM version" --out results/qwen2.5-coder-32b
@@ -64,7 +64,7 @@ uv run judge-eval run --model Qwen/Qwen2.5-Coder-32B-Instruct --runs data/runs/r
 - **Calibration error.** The gap between the judge's confidence and how often it is right.
 - **Sampling error.** Every number has a 95% bootstrap interval.
 
-**Modes.** Pointwise with a rubric, pointwise with the reference patch and test names, and pairwise with the two runs in random order. Three prompts are tried in each.
+**Modes.** Pointwise with a rubric, pointwise with the reference patch and test names, and pairwise with each pair shown in both orders. Three prompts are tried in each.
 
 **Two kinds of confidence.** The judge states a number, and the server returns the probability of its verdict token. The baseline takes the stated number at face value, and a verdict without a number counts as certain. The report says how many replies left it out. Calibration uses the token probability when the server returns it.
 
@@ -72,6 +72,7 @@ uv run judge-eval run --model Qwen/Qwen2.5-Coder-32B-Instruct --runs data/runs/r
 
 **Choices made:**
 
+- **A run keeps going.** Failed calls are retried, then listed and skipped. Every judgment is on disk as soon as it arrives, and the same command picks up where the last one stopped.
 - **The bootstrap resamples issues, not runs.** Runs of one issue are correlated, and resampling runs would make the intervals too narrow.
 - **Methods are compared on the same resamples.** The report gives an interval on each method's change against the baseline, because two overlapping intervals do not settle the question.
 - **The split hashes the issue id.** Adding issues never moves an existing one between halves.
@@ -82,14 +83,11 @@ uv run judge-eval run --model Qwen/Qwen2.5-Coder-32B-Instruct --runs data/runs/r
 - **Resampling the judge many times for a confidence.** It multiplies the cost, and the token probability already gives one.
 - **Fine-tuning a judge.** It needs far more labelled runs than a calibration map with one parameter.
 
-## Limits
+The [write-up](docs/writeup.md) covers the question, the reasoning and the trade-offs in full.
 
-- **Temperature scaling cannot fix ranking.** It keeps every verdict and the order of all scores, so only calibration error can improve.
-- **Isotonic regression can make ranking worse.** It gives a range of scores the same value, and tied runs count as half misranked.
-- **Pairwise calibration ignores position.** A judge that favours whichever run is shown first keeps that habit.
-- **The judge sees an excerpt.** At most 12 steps are shown, half from each end, and long outputs and patches are cut. The limits are options and are saved with the results.
-- **The patch is recovered from the run.** The dataset leaves the submission field empty, so the last diff the agent printed is used. It can differ from what was submitted.
-- **One benchmark, one agent framework.** The issues are public Python projects, and a judge model may have seen their fixes in training.
+## Licence
+
+Code: see [LICENSE](LICENSE). Data sources and their licences are listed in [data/sample/README.md](data/sample/README.md).
 
 ## Resume names
 
