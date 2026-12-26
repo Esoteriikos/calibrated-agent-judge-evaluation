@@ -43,3 +43,9 @@ def test_command_line_writes_a_complete_results_folder(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="other size limits"):
         main([*args, "--max-steps", "4"])
     assert main(["score", "--out", str(out), "--bootstrap", "10"]) == 0
+    more = ["--out", str(out), "--bootstrap", "10"]
+    assert main(["compare", *more, "--fit-on", str(out)]) == 0
+    assert main(["failures", *more, "--against", str(out)]) == 0
+    for name in ("choices", "failures"):
+        json.loads((out / f"{name}.json").read_text(), parse_constant=pytest.fail)
+        assert "command: `judge-eval" in (out / f"{name}.md").read_text(encoding="utf-8")

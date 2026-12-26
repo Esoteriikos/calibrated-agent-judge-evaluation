@@ -23,3 +23,5 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
       - run: uv run judge-eval run --judge heuristic --out ${{ runner.temp }}/heuristic
+      - run: uv run judge-eval compare --bootstrap 100 --out ${{ runner.temp }}/heuristic
+      - run: uv run judge-eval failures --bootstrap 100 --out ${{ runner.temp }}/heuristic

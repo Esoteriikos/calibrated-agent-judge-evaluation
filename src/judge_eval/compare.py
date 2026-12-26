@@ -237,8 +237,6 @@ def _compare_rows(
     rows: Rows, other: Rows | None, folds: int, n_boot: int, seed: int
 ) -> dict[str, Any]:
     assigned = rows.folds(folds, seed)
-    if len(np.unique(rows.instance_ids)) < 2 * folds:
-        raise SystemExit(f"cross-fitting needs at least {2 * folds} issues")
     scores = {name: cross_fit(rows, m, assigned) for name, m in rows.methods.items()}
     choices = list(rows.choices)
     fits = ("logistic", "within issue")
@@ -325,6 +323,7 @@ def compare(
     by_id = {r.run_id: r for r in runs}
     other_runs = {r.run_id: r for r in fit_on[1]} if fit_on else {}
     modes: dict[str, Any] = {}
+    skipped: dict[str, int] = {}
     for mode in sorted(here):
         if mode == "pairwise":
             rows = pairwise_rows(here[mode], here.get("pointwise-rubric", []))
@@ -332,7 +331,12 @@ def compare(
         else:
             rows = pointwise_rows(here[mode], by_id)
             other = pointwise_rows(there[mode], other_runs) if mode in there else None
-        if rows is not None:
+        if rows is None:
+            continue
+        issues = len(np.unique(rows.instance_ids))
+        if issues < 2 * folds:
+            skipped[mode] = issues
+        else:
             modes[mode] = _compare_rows(rows, other, folds, n_boot, seed)
     return {
         "judge": judgments[0].judge,
@@ -340,6 +344,7 @@ def compare(
         "bootstrap": n_boot,
         "seed": seed,
         "modes": modes,
+        "skipped": skipped,
     }
 
 
@@ -354,6 +359,8 @@ def render_choices(result: dict[str, Any]) -> str:
         "- lower is better in every column",
         "",
     ]
+    for mode, issues in result["skipped"].items():
+        lines += [f"{mode} has {issues} issues, too few for {result['folds']} folds.", ""]
     for mode, m in result["modes"].items():
         unit = "pairs" if mode == "pairwise" else "runs"
         lines += [
