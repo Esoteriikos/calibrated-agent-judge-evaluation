@@ -1,0 +1,1199 @@
+{
+  "command": "judge-eval failures --out results/heuristic-rebench",
+  "judge": "patch-heuristic",
+  "limits": {
+    "problem": 3000,
+    "steps": 12,
+    "command": 300,
+    "observation": 400,
+    "patch": 5000,
+    "reference_patch": 3000
+  },
+  "bootstrap": 1000,
+  "seed": 0,
+  "tables": [
+    {
+      "mode": "pairwise",
+      "prompt": "plain",
+      "orders": {
+        "pairs": 250,
+        "first_both_times": 0.068,
+        "second_both_times": 0.0
+      }
+    },
+    {
+      "mode": "pointwise-reference",
+      "prompt": "plain",
+      "all": {
+        "false_pass": {
+          "value": 0.5237556561085973,
+          "lo": 0.49326580410850074,
+          "hi": 0.5555555555555556
+        },
+        "false_fail": {
+          "value": 0.08018867924528301,
+          "lo": 0.0395847351725464,
+          "hi": 0.12833284169124876
+        }
+      },
+      "unreadable": 0,
+      "categories": {
+        "no patch": {
+          "runs": 236,
+          "false_pass": {
+            "runs": 236,
+            "issues": 163,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.6044386422976501,
+            "change": {
+              "value": -0.6044386422976501,
+              "lo": -0.6354125954654586,
+              "hi": -0.5741923199867194
+            }
+          },
+          "false_fail": {
+            "runs": 0,
+            "issues": 0,
+            "rate": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08018867924528301,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "no source file": {
+          "runs": 102,
+          "false_pass": {
+            "runs": 102,
+            "issues": 65,
+            "rate": {
+              "value": 0.3627450980392157,
+              "lo": 0.26084782608695656,
+              "hi": 0.47371710526315786
+            },
+            "rest": 0.5336134453781513,
+            "change": {
+              "value": -0.17086834733893558,
+              "lo": -0.283577205944962,
+              "hi": -0.05637045744469735
+            }
+          },
+          "false_fail": {
+            "runs": 0,
+            "issues": 0,
+            "rate": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08018867924528301,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "other files": {
+          "runs": 485,
+          "false_pass": {
+            "runs": 476,
+            "issues": 247,
+            "rate": {
+              "value": 0.41386554621848737,
+              "lo": 0.3619741254584403,
+              "hi": 0.4683932230679157
+            },
+            "rest": 0.5642414860681114,
+            "change": {
+              "value": -0.15037593984962405,
+              "lo": -0.21255833373023325,
+              "hi": -0.08841945617986809
+            }
+          },
+          "false_fail": {
+            "runs": 9,
+            "issues": 5,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08374384236453201,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "some of the files": {
+          "runs": 372,
+          "false_pass": {
+            "runs": 332,
+            "issues": 124,
+            "rate": {
+              "value": 0.6927710843373494,
+              "lo": 0.6335297854319594,
+              "hi": 0.7506816128767348
+            },
+            "rest": 0.48467966573816157,
+            "change": {
+              "value": 0.20809141859918778,
+              "lo": 0.13856093789770976,
+              "hi": 0.2733311351437917
+            }
+          },
+          "false_fail": {
+            "runs": 40,
+            "issues": 18,
+            "rate": {
+              "value": 0.1,
+              "lo": 0.0,
+              "hi": 0.17777777777777778
+            },
+            "rest": 0.0755813953488372,
+            "change": {
+              "value": 0.0244186046511628,
+              "lo": -0.07515512990820856,
+              "hi": 0.11073849568212271
+            }
+          }
+        },
+        "right files, other place": {
+          "runs": 175,
+          "false_pass": {
+            "runs": 162,
+            "issues": 95,
+            "rate": {
+              "value": 0.6975308641975309,
+              "lo": 0.6143790849673203,
+              "hi": 0.7735883487122986
+            },
+            "rest": 0.5062266500622665,
+            "change": {
+              "value": 0.19130421413526433,
+              "lo": 0.10139734201429476,
+              "hi": 0.2749762532223078
+            }
+          },
+          "false_fail": {
+            "runs": 13,
+            "issues": 6,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08542713567839195,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "right place": {
+          "runs": 610,
+          "false_pass": {
+            "runs": 460,
+            "issues": 207,
+            "rate": {
+              "value": 0.758695652173913,
+              "lo": 0.7119836445216384,
+              "hi": 0.8031517304908541
+            },
+            "rest": 0.441131498470948,
+            "change": {
+              "value": 0.317564153702965,
+              "lo": 0.2599764530096274,
+              "hi": 0.3700254756819457
+            }
+          },
+          "false_fail": {
+            "runs": 150,
+            "issues": 64,
+            "rate": {
+              "value": 0.08666666666666667,
+              "lo": 0.03703022875816994,
+              "hi": 0.14818695941450427
+            },
+            "rest": 0.06451612903225806,
+            "change": {
+              "value": 0.022150537634408607,
+              "lo": -0.057659364062419984,
+              "hi": 0.09962675117280378
+            }
+          }
+        },
+        "most steps hidden": {
+          "runs": 743,
+          "false_pass": {
+            "runs": 710,
+            "issues": 356,
+            "rate": {
+              "value": 0.15352112676056337,
+              "lo": 0.12499114730878187,
+              "hi": 0.18088410364145657
+            },
+            "rest": 0.7722117202268431,
+            "change": {
+              "value": -0.6186905934662797,
+              "lo": -0.6568223293463556,
+              "hi": -0.5802190175269082
+            }
+          },
+          "false_fail": {
+            "runs": 33,
+            "issues": 24,
+            "rate": {
+              "value": 0.5151515151515151,
+              "lo": 0.31027851458885947,
+              "hi": 0.7243678160919538
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.5151515151515151,
+              "lo": 0.31027851458885947,
+              "hi": 0.7243678160919538
+            }
+          }
+        },
+        "patch cut": {
+          "runs": 100,
+          "false_pass": {
+            "runs": 98,
+            "issues": 77,
+            "rate": {
+              "value": 0.3673469387755102,
+              "lo": 0.23525592055003822,
+              "hi": 0.4831961286016242
+            },
+            "rest": 0.5329341317365269,
+            "change": {
+              "value": -0.1655871929610167,
+              "lo": -0.29122871635559766,
+              "hi": -0.04630884867947886
+            }
+          },
+          "false_fail": {
+            "runs": 2,
+            "issues": 2,
+            "rate": {
+              "value": 0.5,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.0761904761904762,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "issue cut": {
+          "runs": 174,
+          "false_pass": {
+            "runs": 158,
+            "issues": 43,
+            "rate": {
+              "value": 0.4240506329113924,
+              "lo": 0.33120915708495324,
+              "hi": 0.5172536072389338
+            },
+            "rest": 0.5335403726708075,
+            "change": {
+              "value": -0.10948973975941506,
+              "lo": -0.20434858160486455,
+              "hi": -0.011214691522104933
+            }
+          },
+          "false_fail": {
+            "runs": 16,
+            "issues": 7,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08673469387755102,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "not submitted": {
+          "runs": 781,
+          "false_pass": {
+            "runs": 764,
+            "issues": 366,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.9223107569721115,
+            "change": {
+              "value": -0.9223107569721115,
+              "lo": -0.9412911129414377,
+              "hi": -0.9026120652628946
+            }
+          },
+          "false_fail": {
+            "runs": 17,
+            "issues": 13,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            }
+          }
+        },
+        "no code run at the end": {
+          "runs": 854,
+          "false_pass": {
+            "runs": 823,
+            "issues": 375,
+            "rate": {
+              "value": 0.4738760631834751,
+              "lo": 0.42532574841279336,
+              "hi": 0.5188462535510274
+            },
+            "rest": 0.5671957671957671,
+            "change": {
+              "value": -0.09331970401229206,
+              "lo": -0.1495302795347067,
+              "hi": -0.03714363877383334
+            }
+          },
+          "false_fail": {
+            "runs": 31,
+            "issues": 24,
+            "rate": {
+              "value": 0.16129032258064516,
+              "lo": 0.037037037037037035,
+              "hi": 0.29411764705882354
+            },
+            "rest": 0.06629834254143646,
+            "change": {
+              "value": 0.0949919800392087,
+              "lo": -0.029779354891546667,
+              "hi": 0.23456828703703705
+            }
+          }
+        },
+        "agent swe-agent-llama-405b": {
+          "runs": 6,
+          "false_pass": {
+            "runs": 4,
+            "issues": 3,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.5249433106575964,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          },
+          "false_fail": {
+            "runs": 2,
+            "issues": 2,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08095238095238096,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "agent swe-agent-llama-70b": {
+          "runs": 1886,
+          "false_pass": {
+            "runs": 1685,
+            "issues": 476,
+            "rate": {
+              "value": 0.5258160237388724,
+              "lo": 0.4943463749136018,
+              "hi": 0.5565646873610667
+            },
+            "rest": 0.4819277108433735,
+            "change": {
+              "value": 0.04388831289549888,
+              "lo": -0.06971352551072223,
+              "hi": 0.1620526239527935
+            }
+          },
+          "false_fail": {
+            "runs": 201,
+            "issues": 88,
+            "rate": {
+              "value": 0.07960199004975124,
+              "lo": 0.03823091084421848,
+              "hi": 0.12874617058118365
+            },
+            "rest": 0.09090909090909091,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "agent swe-agent-llama-8b": {
+          "runs": 88,
+          "false_pass": {
+            "runs": 79,
+            "issues": 59,
+            "rate": {
+              "value": 0.5063291139240507,
+              "lo": 0.3874791666666667,
+              "hi": 0.620756829377519
+            },
+            "rest": 0.5245707519242155,
+            "change": {
+              "value": -0.018241638000164873,
+              "lo": -0.1426318012652353,
+              "hi": 0.09366563291578767
+            }
+          },
+          "false_fail": {
+            "runs": 9,
+            "issues": 7,
+            "rate": {
+              "value": 0.1111111111111111,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.07881773399014778,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        }
+      },
+      "worst": [
+        {
+          "run_id": "swe-agent-llama-70b#1306/pypa__cibuildwheel-829",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "some of the files",
+            "patch cut",
+            "no code run at the end"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#1795/fitbenchmarking__fitbenchmarking-664",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "other files",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#1819/globality-corp__flake8-logging-format-62",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "right files, other place",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#2300/pylhc__generic_parser-4",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "right files, other place",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#2961/repobee__repobee-csvgrades-23",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "some of the files",
+            "patch cut",
+            "no code run at the end"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#5389/kinnala__scikit-fem-754",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "some of the files",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#5558/tianocore__edk2-pytool-library-238",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "other files",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#6364/fnl__syntok-24",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "other files",
+            "patch cut",
+            "no code run at the end"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#642/hhursev__recipe-scrapers-839",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "right place",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#6571/biolink__biolinkml-369",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "right files, other place",
+            "patch cut",
+            "no code run at the end"
+          ],
+          "reply": "p=0.900"
+        }
+      ]
+    },
+    {
+      "mode": "pointwise-rubric",
+      "prompt": "plain",
+      "all": {
+        "false_pass": {
+          "value": 0.5237556561085973,
+          "lo": 0.49326580410850074,
+          "hi": 0.5555555555555556
+        },
+        "false_fail": {
+          "value": 0.08018867924528301,
+          "lo": 0.0395847351725464,
+          "hi": 0.12833284169124876
+        }
+      },
+      "unreadable": 0,
+      "categories": {
+        "no patch": {
+          "runs": 236,
+          "false_pass": {
+            "runs": 236,
+            "issues": 163,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.6044386422976501,
+            "change": {
+              "value": -0.6044386422976501,
+              "lo": -0.6354125954654586,
+              "hi": -0.5741923199867194
+            }
+          },
+          "false_fail": {
+            "runs": 0,
+            "issues": 0,
+            "rate": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08018867924528301,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "no source file": {
+          "runs": 102,
+          "false_pass": {
+            "runs": 102,
+            "issues": 65,
+            "rate": {
+              "value": 0.3627450980392157,
+              "lo": 0.26084782608695656,
+              "hi": 0.47371710526315786
+            },
+            "rest": 0.5336134453781513,
+            "change": {
+              "value": -0.17086834733893558,
+              "lo": -0.283577205944962,
+              "hi": -0.05637045744469735
+            }
+          },
+          "false_fail": {
+            "runs": 0,
+            "issues": 0,
+            "rate": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08018867924528301,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "other files": {
+          "runs": 485,
+          "false_pass": {
+            "runs": 476,
+            "issues": 247,
+            "rate": {
+              "value": 0.41386554621848737,
+              "lo": 0.3619741254584403,
+              "hi": 0.4683932230679157
+            },
+            "rest": 0.5642414860681114,
+            "change": {
+              "value": -0.15037593984962405,
+              "lo": -0.21255833373023325,
+              "hi": -0.08841945617986809
+            }
+          },
+          "false_fail": {
+            "runs": 9,
+            "issues": 5,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08374384236453201,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "some of the files": {
+          "runs": 372,
+          "false_pass": {
+            "runs": 332,
+            "issues": 124,
+            "rate": {
+              "value": 0.6927710843373494,
+              "lo": 0.6335297854319594,
+              "hi": 0.7506816128767348
+            },
+            "rest": 0.48467966573816157,
+            "change": {
+              "value": 0.20809141859918778,
+              "lo": 0.13856093789770976,
+              "hi": 0.2733311351437917
+            }
+          },
+          "false_fail": {
+            "runs": 40,
+            "issues": 18,
+            "rate": {
+              "value": 0.1,
+              "lo": 0.0,
+              "hi": 0.17777777777777778
+            },
+            "rest": 0.0755813953488372,
+            "change": {
+              "value": 0.0244186046511628,
+              "lo": -0.07515512990820856,
+              "hi": 0.11073849568212271
+            }
+          }
+        },
+        "right files, other place": {
+          "runs": 175,
+          "false_pass": {
+            "runs": 162,
+            "issues": 95,
+            "rate": {
+              "value": 0.6975308641975309,
+              "lo": 0.6143790849673203,
+              "hi": 0.7735883487122986
+            },
+            "rest": 0.5062266500622665,
+            "change": {
+              "value": 0.19130421413526433,
+              "lo": 0.10139734201429476,
+              "hi": 0.2749762532223078
+            }
+          },
+          "false_fail": {
+            "runs": 13,
+            "issues": 6,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08542713567839195,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "right place": {
+          "runs": 610,
+          "false_pass": {
+            "runs": 460,
+            "issues": 207,
+            "rate": {
+              "value": 0.758695652173913,
+              "lo": 0.7119836445216384,
+              "hi": 0.8031517304908541
+            },
+            "rest": 0.441131498470948,
+            "change": {
+              "value": 0.317564153702965,
+              "lo": 0.2599764530096274,
+              "hi": 0.3700254756819457
+            }
+          },
+          "false_fail": {
+            "runs": 150,
+            "issues": 64,
+            "rate": {
+              "value": 0.08666666666666667,
+              "lo": 0.03703022875816994,
+              "hi": 0.14818695941450427
+            },
+            "rest": 0.06451612903225806,
+            "change": {
+              "value": 0.022150537634408607,
+              "lo": -0.057659364062419984,
+              "hi": 0.09962675117280378
+            }
+          }
+        },
+        "most steps hidden": {
+          "runs": 743,
+          "false_pass": {
+            "runs": 710,
+            "issues": 356,
+            "rate": {
+              "value": 0.15352112676056337,
+              "lo": 0.12499114730878187,
+              "hi": 0.18088410364145657
+            },
+            "rest": 0.7722117202268431,
+            "change": {
+              "value": -0.6186905934662797,
+              "lo": -0.6568223293463556,
+              "hi": -0.5802190175269082
+            }
+          },
+          "false_fail": {
+            "runs": 33,
+            "issues": 24,
+            "rate": {
+              "value": 0.5151515151515151,
+              "lo": 0.31027851458885947,
+              "hi": 0.7243678160919538
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.5151515151515151,
+              "lo": 0.31027851458885947,
+              "hi": 0.7243678160919538
+            }
+          }
+        },
+        "patch cut": {
+          "runs": 100,
+          "false_pass": {
+            "runs": 98,
+            "issues": 77,
+            "rate": {
+              "value": 0.3673469387755102,
+              "lo": 0.23525592055003822,
+              "hi": 0.4831961286016242
+            },
+            "rest": 0.5329341317365269,
+            "change": {
+              "value": -0.1655871929610167,
+              "lo": -0.29122871635559766,
+              "hi": -0.04630884867947886
+            }
+          },
+          "false_fail": {
+            "runs": 2,
+            "issues": 2,
+            "rate": {
+              "value": 0.5,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.0761904761904762,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "issue cut": {
+          "runs": 174,
+          "false_pass": {
+            "runs": 158,
+            "issues": 43,
+            "rate": {
+              "value": 0.4240506329113924,
+              "lo": 0.33120915708495324,
+              "hi": 0.5172536072389338
+            },
+            "rest": 0.5335403726708075,
+            "change": {
+              "value": -0.10948973975941506,
+              "lo": -0.20434858160486455,
+              "hi": -0.011214691522104933
+            }
+          },
+          "false_fail": {
+            "runs": 16,
+            "issues": 7,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08673469387755102,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "not submitted": {
+          "runs": 781,
+          "false_pass": {
+            "runs": 764,
+            "issues": 366,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.9223107569721115,
+            "change": {
+              "value": -0.9223107569721115,
+              "lo": -0.9412911129414377,
+              "hi": -0.9026120652628946
+            }
+          },
+          "false_fail": {
+            "runs": 17,
+            "issues": 13,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            }
+          }
+        },
+        "no code run at the end": {
+          "runs": 854,
+          "false_pass": {
+            "runs": 823,
+            "issues": 375,
+            "rate": {
+              "value": 0.4738760631834751,
+              "lo": 0.42532574841279336,
+              "hi": 0.5188462535510274
+            },
+            "rest": 0.5671957671957671,
+            "change": {
+              "value": -0.09331970401229206,
+              "lo": -0.1495302795347067,
+              "hi": -0.03714363877383334
+            }
+          },
+          "false_fail": {
+            "runs": 31,
+            "issues": 24,
+            "rate": {
+              "value": 0.16129032258064516,
+              "lo": 0.037037037037037035,
+              "hi": 0.29411764705882354
+            },
+            "rest": 0.06629834254143646,
+            "change": {
+              "value": 0.0949919800392087,
+              "lo": -0.029779354891546667,
+              "hi": 0.23456828703703705
+            }
+          }
+        },
+        "agent swe-agent-llama-405b": {
+          "runs": 6,
+          "false_pass": {
+            "runs": 4,
+            "issues": 3,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.5249433106575964,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          },
+          "false_fail": {
+            "runs": 2,
+            "issues": 2,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.08095238095238096,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "agent swe-agent-llama-70b": {
+          "runs": 1886,
+          "false_pass": {
+            "runs": 1685,
+            "issues": 476,
+            "rate": {
+              "value": 0.5258160237388724,
+              "lo": 0.4943463749136018,
+              "hi": 0.5565646873610667
+            },
+            "rest": 0.4819277108433735,
+            "change": {
+              "value": 0.04388831289549888,
+              "lo": -0.06971352551072223,
+              "hi": 0.1620526239527935
+            }
+          },
+          "false_fail": {
+            "runs": 201,
+            "issues": 88,
+            "rate": {
+              "value": 0.07960199004975124,
+              "lo": 0.03823091084421848,
+              "hi": 0.12874617058118365
+            },
+            "rest": 0.09090909090909091,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "agent swe-agent-llama-8b": {
+          "runs": 88,
+          "false_pass": {
+            "runs": 79,
+            "issues": 59,
+            "rate": {
+              "value": 0.5063291139240507,
+              "lo": 0.3874791666666667,
+              "hi": 0.620756829377519
+            },
+            "rest": 0.5245707519242155,
+            "change": {
+              "value": -0.018241638000164873,
+              "lo": -0.1426318012652353,
+              "hi": 0.09366563291578767
+            }
+          },
+          "false_fail": {
+            "runs": 9,
+            "issues": 7,
+            "rate": {
+              "value": 0.1111111111111111,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.07881773399014778,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        }
+      },
+      "worst": [
+        {
+          "run_id": "swe-agent-llama-70b#1306/pypa__cibuildwheel-829",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "some of the files",
+            "patch cut",
+            "no code run at the end"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#1795/fitbenchmarking__fitbenchmarking-664",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "other files",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#1819/globality-corp__flake8-logging-format-62",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "right files, other place",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#2300/pylhc__generic_parser-4",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "right files, other place",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#2961/repobee__repobee-csvgrades-23",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "some of the files",
+            "patch cut",
+            "no code run at the end"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#5389/kinnala__scikit-fem-754",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "some of the files",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#5558/tianocore__edk2-pytool-library-238",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "other files",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#6364/fnl__syntok-24",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "other files",
+            "patch cut",
+            "no code run at the end"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#642/hhursev__recipe-scrapers-839",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "right place",
+            "patch cut"
+          ],
+          "reply": "p=0.900"
+        },
+        {
+          "run_id": "swe-agent-llama-70b#6571/biolink__biolinkml-369",
+          "said": "PASS",
+          "confidence": 0.9,
+          "kinds": [
+            "right files, other place",
+            "patch cut",
+            "no code run at the end"
+          ],
+          "reply": "p=0.900"
+        }
+      ]
+    }
+  ]
+}

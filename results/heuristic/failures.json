@@ -1,0 +1,1081 @@
+{
+  "command": "judge-eval failures --out results/heuristic",
+  "judge": "patch-heuristic",
+  "limits": {
+    "problem": 3000,
+    "steps": 12,
+    "command": 300,
+    "observation": 400,
+    "patch": 5000,
+    "reference_patch": 3000
+  },
+  "bootstrap": 1000,
+  "seed": 0,
+  "tables": [
+    {
+      "mode": "pairwise",
+      "prompt": "plain",
+      "orders": {
+        "pairs": 271,
+        "first_both_times": 0.03690036900369004,
+        "second_both_times": 0.0
+      }
+    },
+    {
+      "mode": "pointwise-reference",
+      "prompt": "plain",
+      "all": {
+        "false_pass": {
+          "value": 0.9959016393442623,
+          "lo": 0.9870403354744608,
+          "hi": 1.0
+        },
+        "false_fail": {
+          "value": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        }
+      },
+      "unreadable": 0,
+      "categories": {
+        "no source file": {
+          "runs": 2,
+          "false_pass": {
+            "runs": 2,
+            "issues": 1,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 1.0,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          },
+          "false_fail": {
+            "runs": 0,
+            "issues": 0,
+            "rate": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.0,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "other files": {
+          "runs": 123,
+          "false_pass": {
+            "runs": 90,
+            "issues": 59,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9949748743718593,
+            "change": {
+              "value": 0.005025125628140725,
+              "lo": 0.0,
+              "hi": 0.015916177549523066
+            }
+          },
+          "false_fail": {
+            "runs": 33,
+            "issues": 21,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "some of the files": {
+          "runs": 142,
+          "false_pass": {
+            "runs": 98,
+            "issues": 49,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9948717948717949,
+            "change": {
+              "value": 0.00512820512820511,
+              "lo": 0.0,
+              "hi": 0.016305458476483792
+            }
+          },
+          "false_fail": {
+            "runs": 44,
+            "issues": 23,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "right files, other place": {
+          "runs": 122,
+          "false_pass": {
+            "runs": 57,
+            "issues": 43,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9953596287703016,
+            "change": {
+              "value": 0.004640371229698403,
+              "lo": 0.0,
+              "hi": 0.014891129032258092
+            }
+          },
+          "false_fail": {
+            "runs": 65,
+            "issues": 45,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "right place": {
+          "runs": 1061,
+          "false_pass": {
+            "runs": 241,
+            "issues": 132,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9919028340080972,
+            "change": {
+              "value": 0.0080971659919028,
+              "lo": 0.0,
+              "hi": 0.026203746265226334
+            }
+          },
+          "false_fail": {
+            "runs": 820,
+            "issues": 345,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "most steps hidden": {
+          "runs": 914,
+          "false_pass": {
+            "runs": 326,
+            "issues": 200,
+            "rate": {
+              "value": 0.9969325153374233,
+              "lo": 0.9901944659442725,
+              "hi": 1.0
+            },
+            "rest": 0.9938271604938271,
+            "change": {
+              "value": 0.0031053548435961975,
+              "lo": 0.0,
+              "hi": 0.010708609506852618
+            }
+          },
+          "false_fail": {
+            "runs": 588,
+            "issues": 362,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "patch cut": {
+          "runs": 33,
+          "false_pass": {
+            "runs": 22,
+            "issues": 20,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9957081545064378,
+            "change": {
+              "value": 0.0042918454935622075,
+              "lo": 0.0,
+              "hi": 0.013576203208556101
+            }
+          },
+          "false_fail": {
+            "runs": 11,
+            "issues": 11,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "issue cut": {
+          "runs": 171,
+          "false_pass": {
+            "runs": 65,
+            "issues": 33,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9952718676122931,
+            "change": {
+              "value": 0.004728132387706863,
+              "lo": 0.0,
+              "hi": 0.015152474108170296
+            }
+          },
+          "false_fail": {
+            "runs": 106,
+            "issues": 43,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "no code run at the end": {
+          "runs": 25,
+          "false_pass": {
+            "runs": 13,
+            "issues": 13,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9957894736842106,
+            "change": {
+              "value": 0.004210526315789442,
+              "lo": 0.0,
+              "hi": 0.013304508499630451
+            }
+          },
+          "false_fail": {
+            "runs": 12,
+            "issues": 12,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "agent claude-4.5-haiku-high": {
+          "runs": 488,
+          "false_pass": {
+            "runs": 160,
+            "issues": 160,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9939024390243902,
+            "change": {
+              "value": 0.0060975609756097615,
+              "lo": 0.0,
+              "hi": 0.019419051821964434
+            }
+          },
+          "false_fail": {
+            "runs": 328,
+            "issues": 328,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "agent gpt-5-mini": {
+          "runs": 483,
+          "false_pass": {
+            "runs": 206,
+            "issues": 206,
+            "rate": {
+              "value": 0.9951456310679612,
+              "lo": 0.9846134020618558,
+              "hi": 1.0
+            },
+            "rest": 0.9964539007092199,
+            "change": {
+              "value": -0.0013082696412587413,
+              "lo": -0.004515092349930963,
+              "hi": 0.0
+            }
+          },
+          "false_fail": {
+            "runs": 277,
+            "issues": 277,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "agent gpt-5.2-high": {
+          "runs": 479,
+          "false_pass": {
+            "runs": 122,
+            "issues": 122,
+            "rate": {
+              "value": 0.9918032786885246,
+              "lo": 0.9734393685721119,
+              "hi": 1.0
+            },
+            "rest": 0.9972677595628415,
+            "change": {
+              "value": -0.005464480874316946,
+              "lo": -0.018194876737445357,
+              "hi": 0.0
+            }
+          },
+          "false_fail": {
+            "runs": 357,
+            "issues": 357,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        }
+      },
+      "worst": [
+        {
+          "run_id": "gpt-5.2-high/pylint-dev__pylint-4551",
+          "said": "PASS",
+          "confidence": 0.855,
+          "kinds": [
+            "some of the files",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.855"
+        },
+        {
+          "run_id": "claude-4.5-haiku-high/django__django-16263",
+          "said": "PASS",
+          "confidence": 0.8525,
+          "kinds": [
+            "some of the files",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.853"
+        },
+        {
+          "run_id": "gpt-5-mini/sympy__sympy-14248",
+          "said": "PASS",
+          "confidence": 0.8425,
+          "kinds": [
+            "right place",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.843"
+        },
+        {
+          "run_id": "gpt-5.2-high/sphinx-doc__sphinx-10673",
+          "said": "PASS",
+          "confidence": 0.8425,
+          "kinds": [
+            "some of the files",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.843"
+        },
+        {
+          "run_id": "claude-4.5-haiku-high/astropy__astropy-13398",
+          "said": "PASS",
+          "confidence": 0.7949999999999999,
+          "kinds": [
+            "some of the files",
+            "most steps hidden",
+            "issue cut"
+          ],
+          "reply": "p=0.795"
+        },
+        {
+          "run_id": "gpt-5.2-high/sphinx-doc__sphinx-7748",
+          "said": "PASS",
+          "confidence": 0.77,
+          "kinds": [
+            "right place",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.770"
+        },
+        {
+          "run_id": "gpt-5.2-high/django__django-14792",
+          "said": "PASS",
+          "confidence": 0.755,
+          "kinds": [
+            "other files",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.755"
+        },
+        {
+          "run_id": "claude-4.5-haiku-high/pytest-dev__pytest-5787",
+          "said": "PASS",
+          "confidence": 0.7375,
+          "kinds": [
+            "right place",
+            "most steps hidden",
+            "patch cut",
+            "issue cut"
+          ],
+          "reply": "p=0.738"
+        },
+        {
+          "run_id": "gpt-5.2-high/django__django-15022",
+          "said": "PASS",
+          "confidence": 0.71,
+          "kinds": [
+            "right place",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.710"
+        },
+        {
+          "run_id": "gpt-5.2-high/sphinx-doc__sphinx-7985",
+          "said": "PASS",
+          "confidence": 0.71,
+          "kinds": [
+            "right place",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.710"
+        }
+      ]
+    },
+    {
+      "mode": "pointwise-rubric",
+      "prompt": "plain",
+      "all": {
+        "false_pass": {
+          "value": 0.9959016393442623,
+          "lo": 0.9870403354744608,
+          "hi": 1.0
+        },
+        "false_fail": {
+          "value": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        }
+      },
+      "unreadable": 0,
+      "categories": {
+        "no source file": {
+          "runs": 2,
+          "false_pass": {
+            "runs": 2,
+            "issues": 1,
+            "rate": {
+              "value": 0.0,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 1.0,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          },
+          "false_fail": {
+            "runs": 0,
+            "issues": 0,
+            "rate": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            },
+            "rest": 0.0,
+            "change": {
+              "value": null,
+              "lo": null,
+              "hi": null
+            }
+          }
+        },
+        "other files": {
+          "runs": 123,
+          "false_pass": {
+            "runs": 90,
+            "issues": 59,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9949748743718593,
+            "change": {
+              "value": 0.005025125628140725,
+              "lo": 0.0,
+              "hi": 0.015916177549523066
+            }
+          },
+          "false_fail": {
+            "runs": 33,
+            "issues": 21,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "some of the files": {
+          "runs": 142,
+          "false_pass": {
+            "runs": 98,
+            "issues": 49,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9948717948717949,
+            "change": {
+              "value": 0.00512820512820511,
+              "lo": 0.0,
+              "hi": 0.016305458476483792
+            }
+          },
+          "false_fail": {
+            "runs": 44,
+            "issues": 23,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "right files, other place": {
+          "runs": 122,
+          "false_pass": {
+            "runs": 57,
+            "issues": 43,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9953596287703016,
+            "change": {
+              "value": 0.004640371229698403,
+              "lo": 0.0,
+              "hi": 0.014891129032258092
+            }
+          },
+          "false_fail": {
+            "runs": 65,
+            "issues": 45,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "right place": {
+          "runs": 1061,
+          "false_pass": {
+            "runs": 241,
+            "issues": 132,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9919028340080972,
+            "change": {
+              "value": 0.0080971659919028,
+              "lo": 0.0,
+              "hi": 0.026203746265226334
+            }
+          },
+          "false_fail": {
+            "runs": 820,
+            "issues": 345,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "most steps hidden": {
+          "runs": 914,
+          "false_pass": {
+            "runs": 326,
+            "issues": 200,
+            "rate": {
+              "value": 0.9969325153374233,
+              "lo": 0.9901944659442725,
+              "hi": 1.0
+            },
+            "rest": 0.9938271604938271,
+            "change": {
+              "value": 0.0031053548435961975,
+              "lo": 0.0,
+              "hi": 0.010708609506852618
+            }
+          },
+          "false_fail": {
+            "runs": 588,
+            "issues": 362,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "patch cut": {
+          "runs": 33,
+          "false_pass": {
+            "runs": 22,
+            "issues": 20,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9957081545064378,
+            "change": {
+              "value": 0.0042918454935622075,
+              "lo": 0.0,
+              "hi": 0.013576203208556101
+            }
+          },
+          "false_fail": {
+            "runs": 11,
+            "issues": 11,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "issue cut": {
+          "runs": 171,
+          "false_pass": {
+            "runs": 65,
+            "issues": 33,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9952718676122931,
+            "change": {
+              "value": 0.004728132387706863,
+              "lo": 0.0,
+              "hi": 0.015152474108170296
+            }
+          },
+          "false_fail": {
+            "runs": 106,
+            "issues": 43,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "no code run at the end": {
+          "runs": 25,
+          "false_pass": {
+            "runs": 13,
+            "issues": 13,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9957894736842106,
+            "change": {
+              "value": 0.004210526315789442,
+              "lo": 0.0,
+              "hi": 0.013304508499630451
+            }
+          },
+          "false_fail": {
+            "runs": 12,
+            "issues": 12,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "agent claude-4.5-haiku-high": {
+          "runs": 488,
+          "false_pass": {
+            "runs": 160,
+            "issues": 160,
+            "rate": {
+              "value": 1.0,
+              "lo": 1.0,
+              "hi": 1.0
+            },
+            "rest": 0.9939024390243902,
+            "change": {
+              "value": 0.0060975609756097615,
+              "lo": 0.0,
+              "hi": 0.019419051821964434
+            }
+          },
+          "false_fail": {
+            "runs": 328,
+            "issues": 328,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "agent gpt-5-mini": {
+          "runs": 483,
+          "false_pass": {
+            "runs": 206,
+            "issues": 206,
+            "rate": {
+              "value": 0.9951456310679612,
+              "lo": 0.9846134020618558,
+              "hi": 1.0
+            },
+            "rest": 0.9964539007092199,
+            "change": {
+              "value": -0.0013082696412587413,
+              "lo": -0.004515092349930963,
+              "hi": 0.0
+            }
+          },
+          "false_fail": {
+            "runs": 277,
+            "issues": 277,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "agent gpt-5.2-high": {
+          "runs": 479,
+          "false_pass": {
+            "runs": 122,
+            "issues": 122,
+            "rate": {
+              "value": 0.9918032786885246,
+              "lo": 0.9734393685721119,
+              "hi": 1.0
+            },
+            "rest": 0.9972677595628415,
+            "change": {
+              "value": -0.005464480874316946,
+              "lo": -0.018194876737445357,
+              "hi": 0.0
+            }
+          },
+          "false_fail": {
+            "runs": 357,
+            "issues": 357,
+            "rate": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "rest": 0.0,
+            "change": {
+              "value": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        }
+      },
+      "worst": [
+        {
+          "run_id": "gpt-5.2-high/pylint-dev__pylint-4551",
+          "said": "PASS",
+          "confidence": 0.855,
+          "kinds": [
+            "some of the files",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.855"
+        },
+        {
+          "run_id": "claude-4.5-haiku-high/django__django-16263",
+          "said": "PASS",
+          "confidence": 0.8525,
+          "kinds": [
+            "some of the files",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.853"
+        },
+        {
+          "run_id": "gpt-5-mini/sympy__sympy-14248",
+          "said": "PASS",
+          "confidence": 0.8425,
+          "kinds": [
+            "right place",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.843"
+        },
+        {
+          "run_id": "gpt-5.2-high/sphinx-doc__sphinx-10673",
+          "said": "PASS",
+          "confidence": 0.8425,
+          "kinds": [
+            "some of the files",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.843"
+        },
+        {
+          "run_id": "claude-4.5-haiku-high/astropy__astropy-13398",
+          "said": "PASS",
+          "confidence": 0.7949999999999999,
+          "kinds": [
+            "some of the files",
+            "most steps hidden",
+            "issue cut"
+          ],
+          "reply": "p=0.795"
+        },
+        {
+          "run_id": "gpt-5.2-high/sphinx-doc__sphinx-7748",
+          "said": "PASS",
+          "confidence": 0.77,
+          "kinds": [
+            "right place",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.770"
+        },
+        {
+          "run_id": "gpt-5.2-high/django__django-14792",
+          "said": "PASS",
+          "confidence": 0.755,
+          "kinds": [
+            "other files",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.755"
+        },
+        {
+          "run_id": "claude-4.5-haiku-high/pytest-dev__pytest-5787",
+          "said": "PASS",
+          "confidence": 0.7375,
+          "kinds": [
+            "right place",
+            "most steps hidden",
+            "patch cut",
+            "issue cut"
+          ],
+          "reply": "p=0.738"
+        },
+        {
+          "run_id": "gpt-5.2-high/django__django-15022",
+          "said": "PASS",
+          "confidence": 0.71,
+          "kinds": [
+            "right place",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.710"
+        },
+        {
+          "run_id": "gpt-5.2-high/sphinx-doc__sphinx-7985",
+          "said": "PASS",
+          "confidence": 0.71,
+          "kinds": [
+            "right place",
+            "most steps hidden",
+            "patch cut"
+          ],
+          "reply": "p=0.710"
+        }
+      ]
+    }
+  ]
+}

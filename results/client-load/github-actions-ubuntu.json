@@ -1,0 +1,129 @@
+{
+  "what": "client only: the server replies after a fixed delay and runs no model",
+  "hardware": "GitHub Actions ubuntu-latest, 4 cores",
+  "software": "Python 3.12.16, Linux",
+  "commit": "0dd7daa62515ca1494a7d00a48ccca50ceda06f8",
+  "server_delay_s": 1.0,
+  "rows": [
+    {
+      "clients": "one per thread",
+      "concurrency": 1,
+      "calls": 8,
+      "calls_per_second": 1.0,
+      "best_possible": 1.0,
+      "share_of_best": 0.964,
+      "latency_p50_s": 1.042,
+      "latency_p99_s": 1.042
+    },
+    {
+      "clients": "one per thread",
+      "concurrency": 8,
+      "calls": 64,
+      "calls_per_second": 7.7,
+      "best_possible": 8.0,
+      "share_of_best": 0.964,
+      "latency_p50_s": 1.041,
+      "latency_p99_s": 1.047
+    },
+    {
+      "clients": "one per thread",
+      "concurrency": 32,
+      "calls": 256,
+      "calls_per_second": 30.8,
+      "best_possible": 32.0,
+      "share_of_best": 0.962,
+      "latency_p50_s": 1.042,
+      "latency_p99_s": 1.044
+    },
+    {
+      "clients": "one per thread",
+      "concurrency": 64,
+      "calls": 512,
+      "calls_per_second": 61.3,
+      "best_possible": 64.0,
+      "share_of_best": 0.959,
+      "latency_p50_s": 1.042,
+      "latency_p99_s": 1.051
+    },
+    {
+      "clients": "one per thread",
+      "concurrency": 128,
+      "calls": 1024,
+      "calls_per_second": 122.3,
+      "best_possible": 128.0,
+      "share_of_best": 0.956,
+      "latency_p50_s": 1.042,
+      "latency_p99_s": 1.046
+    },
+    {
+      "clients": "one per thread",
+      "concurrency": 256,
+      "calls": 2048,
+      "calls_per_second": 241.7,
+      "best_possible": 256.0,
+      "share_of_best": 0.944,
+      "latency_p50_s": 1.043,
+      "latency_p99_s": 1.083
+    },
+    {
+      "clients": "shared",
+      "concurrency": 1,
+      "calls": 8,
+      "calls_per_second": 1.0,
+      "best_possible": 1.0,
+      "share_of_best": 0.96,
+      "latency_p50_s": 1.042,
+      "latency_p99_s": 1.042
+    },
+    {
+      "clients": "shared",
+      "concurrency": 8,
+      "calls": 64,
+      "calls_per_second": 7.7,
+      "best_possible": 8.0,
+      "share_of_best": 0.958,
+      "latency_p50_s": 1.042,
+      "latency_p99_s": 1.053
+    },
+    {
+      "clients": "shared",
+      "concurrency": 32,
+      "calls": 256,
+      "calls_per_second": 30.6,
+      "best_possible": 32.0,
+      "share_of_best": 0.957,
+      "latency_p50_s": 1.042,
+      "latency_p99_s": 1.053
+    },
+    {
+      "clients": "shared",
+      "concurrency": 64,
+      "calls": 512,
+      "calls_per_second": 61.3,
+      "best_possible": 64.0,
+      "share_of_best": 0.957,
+      "latency_p50_s": 1.042,
+      "latency_p99_s": 1.048
+    },
+    {
+      "clients": "shared",
+      "concurrency": 128,
+      "calls": 1024,
+      "calls_per_second": 120.5,
+      "best_possible": 128.0,
+      "share_of_best": 0.941,
+      "latency_p50_s": 1.042,
+      "latency_p99_s": 1.064
+    },
+    {
+      "clients": "shared",
+      "concurrency": 256,
+      "calls": 2048,
+      "calls_per_second": 219.2,
+      "best_possible": 256.0,
+      "share_of_best": 0.856,
+      "latency_p50_s": 1.042,
+      "latency_p99_s": 1.238
+    }
+  ]
+}
