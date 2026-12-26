@@ -51,6 +51,12 @@ def render_markdown(metrics: dict[str, Any], provenance: dict[str, Any]) -> str:
     for key, value in provenance.items():
         if key == "commands":
             lines += [f"- command: `{c}`" for c in value]
+        elif key == "speed":
+            lines += [
+                f"- speed: {s['calls']} calls in {s['seconds']} s with {s['concurrency']} at once, "
+                f"{s['calls_per_second']} per second"
+                for s in value
+            ]
         elif value not in (None, "", {}):
             shown = json.dumps(value) if isinstance(value, dict) else value
             lines.append(f"- {key.replace('_', ' ')}: {shown}")

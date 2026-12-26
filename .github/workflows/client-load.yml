@@ -1,0 +1,22 @@
+name: client-load
+
+on:
+  workflow_dispatch:
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked --group dev
+      - run: >
+          uv run python tests/client_load.py
+          --hardware "GitHub Actions ubuntu-latest, $(nproc) cores"
+          --out client-load.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-load
+          path: client-load.json

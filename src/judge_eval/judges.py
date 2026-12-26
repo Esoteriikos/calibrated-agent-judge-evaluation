@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import threading
 import time
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -135,13 +136,22 @@ class OpenAIJudge:
         self.backoff_s = backoff_s
         self.extra_body = extra_body or {}
         key = api_key or os.environ.get("JUDGE_API_KEY")
-        self._client = httpx.Client(
-            timeout=httpx.Timeout(timeout_s, connect=30.0),
-            # The caller decides how many calls run at once; the default would cap it at 100.
-            limits=httpx.Limits(max_connections=None, max_keepalive_connections=None),
-            headers={"Authorization": f"Bearer {key}"} if key else {},
-            transport=transport,
-        )
+        # Reading the certificates takes most of the time to build a client, so do it once.
+        self._options: dict[str, Any] = {
+            "timeout": httpx.Timeout(timeout_s, connect=30.0),
+            "headers": {"Authorization": f"Bearer {key}"} if key else {},
+            "transport": transport,
+            "verify": httpx.create_ssl_context(),
+        }
+        self._local = threading.local()
+
+    @property
+    def _client(self) -> httpx.Client:
+        """One client per thread. A shared pool is searched under a lock on every request,
+        which with hundreds of open connections costs more than the calls themselves."""
+        if not hasattr(self._local, "client"):
+            self._local.client = httpx.Client(**self._options)
+        return self._local.client
 
     def _chat(self, messages: list[dict[str, str]]) -> dict[str, Any]:
         """The first choice of the reply. Retries what may work the second time."""
