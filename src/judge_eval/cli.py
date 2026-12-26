@@ -31,6 +31,7 @@ from .evaluate import (
     pointwise_tasks,
     run_tasks,
 )
+from .failures import catalogue, render_catalogue
 from .judges import HeuristicJudge, Judge, OpenAIJudge
 from .models import MODES, Run, load_instances, load_judgments, load_runs, write_jsonl
 from .prompts import VARIANTS
@@ -192,9 +193,40 @@ def cmd_score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _record_of(folder: Path) -> dict[str, Any]:
+    return json.loads((folder / "run.json").read_text(encoding="utf-8"))
+
+
 def _runs_of(folder: Path) -> list[Run]:
-    record = json.loads((folder / "run.json").read_text(encoding="utf-8"))
-    return load_runs(Path(record["runs"]))
+    return load_runs(Path(_record_of(folder)["runs"]))
+
+
+def _write_pair(out: Path, name: str, result: dict[str, Any], text: str) -> None:
+    (out / f"{name}.json").write_text(
+        json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    (out / f"{name}.md").write_text(text, encoding="utf-8", newline="\n")
+
+
+def cmd_failures(args: argparse.Namespace) -> int:
+    out = Path(args.out)
+    record = _record_of(out)
+    against = load_judgments(Path(args.against) / "judgments.jsonl") if args.against else None
+    result = catalogue(
+        load_judgments(out / "judgments.jsonl"),
+        _runs_of(out),
+        load_instances(Path(record["runs"]).with_name("instances.jsonl")),
+        RenderLimits(**record["limits"]),
+        against=against,
+        examples=args.examples,
+        n_boot=args.bootstrap,
+        seed=args.seed,
+    )
+    result = {"command": "judge-eval " + subprocess.list2cmdline(args.argv), **result}
+    text = render_catalogue(result)
+    _write_pair(out, "failures", result, text)
+    print(text)
+    return 0
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
@@ -213,10 +245,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
     )
     result = {"command": "judge-eval " + subprocess.list2cmdline(args.argv), **result}
     text = render_choices(result)
-    (out / "choices.json").write_text(
-        json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n"
-    )
-    (out / "choices.md").write_text(text, encoding="utf-8", newline="\n")
+    _write_pair(out, "choices", result, text)
     print(text)
     return 0
 
@@ -272,6 +301,11 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--fit-on", help="another results folder: does its calibration carry over?")
     c.add_argument("--folds", type=int, default=5)
     c.set_defaults(fn=cmd_compare)
+
+    x = sub.add_parser("failures", parents=[scoring], help="error rates by kind of run")
+    x.add_argument("--against", help="another judge's results folder on the same runs")
+    x.add_argument("--examples", type=int, default=10, help="confident mistakes to list")
+    x.set_defaults(fn=cmd_failures)
 
     s = sub.add_parser("score", parents=[scoring], help="score a results folder again")
     s.set_defaults(fn=cmd_score)
