@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from .compare import compare, render_choices
 from .data import (
     TRAJ_REPO,
     TRAJ_REVISION,
@@ -21,9 +22,17 @@ from .data import (
     fetch_runs,
     trim_runs,
 )
-from .evaluate import Progress, Task, make_pairs, pairwise_tasks, pointwise_tasks, run_tasks
+from .evaluate import (
+    Progress,
+    Task,
+    both_orders,
+    make_pairs,
+    pairwise_tasks,
+    pointwise_tasks,
+    run_tasks,
+)
 from .judges import HeuristicJudge, Judge, OpenAIJudge
-from .models import MODES, load_instances, load_judgments, load_runs, write_jsonl
+from .models import MODES, Run, load_instances, load_judgments, load_runs, write_jsonl
 from .prompts import VARIANTS
 from .rebench import RUNS_REPO, RUNS_REVISION, fetch_rebench
 from .render import RenderLimits
@@ -117,7 +126,9 @@ def _tasks(args: argparse.Namespace, judge: Judge) -> list[Task]:
     for mode in _choices(args.modes, MODES):
         if mode == "pairwise":
             pairs = make_pairs(runs, seed=args.seed, max_per_instance=args.max_pairs)
-            tasks += pairwise_tasks(judge, pairs, variants)
+            tasks += pairwise_tasks(
+                judge, pairs if args.one_order else both_orders(pairs), variants
+            )
         elif mode == "pointwise-reference":
             instances = load_instances(Path(args.runs).with_name("instances.jsonl"))
             tasks += pointwise_tasks(judge, runs, variants, instances)
@@ -181,6 +192,35 @@ def cmd_score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _runs_of(folder: Path) -> list[Run]:
+    record = json.loads((folder / "run.json").read_text(encoding="utf-8"))
+    return load_runs(Path(record["runs"]))
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    out = Path(args.out)
+    other = None
+    if args.fit_on:
+        folder = Path(args.fit_on)
+        other = (load_judgments(folder / "judgments.jsonl"), _runs_of(folder))
+    result = compare(
+        load_judgments(out / "judgments.jsonl"),
+        _runs_of(out),
+        fit_on=other,
+        folds=args.folds,
+        n_boot=args.bootstrap,
+        seed=args.seed,
+    )
+    result = {"command": "judge-eval " + subprocess.list2cmdline(args.argv), **result}
+    text = render_choices(result)
+    (out / "choices.json").write_text(
+        json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    (out / "choices.md").write_text(text, encoding="utf-8", newline="\n")
+    print(text)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="judge-eval", description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -215,6 +255,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--modes", default="all", help="comma-separated: " + ", ".join(MODES))
     r.add_argument("--prompts", default="all", help="comma-separated: " + ", ".join(VARIANTS))
     r.add_argument("--concurrency", type=int, default=8, help="requests in flight")
+    r.add_argument("--one-order", action="store_true", help="show each pair once, not swapped too")
     r.add_argument("--max-pairs", type=int, help="pairs per issue in pairwise mode")
     r.add_argument("--max-problem", type=int, default=3000, help="characters of the issue shown")
     r.add_argument("--max-steps", type=int, default=12, help="agent steps shown")
@@ -226,6 +267,11 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--server", help="recorded in the report, e.g. 'vLLM 0.10'")
     r.add_argument("-v", "--verbose", action="store_true")
     r.set_defaults(fn=cmd_run)
+
+    c = sub.add_parser("compare", parents=[scoring], help="test each design choice")
+    c.add_argument("--fit-on", help="another results folder: does its calibration carry over?")
+    c.add_argument("--folds", type=int, default=5)
+    c.set_defaults(fn=cmd_compare)
 
     s = sub.add_parser("score", parents=[scoring], help="score a results folder again")
     s.set_defaults(fn=cmd_score)

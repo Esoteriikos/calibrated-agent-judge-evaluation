@@ -112,6 +112,137 @@ class IsotonicRegressor:
         return np.interp(np.asarray(scores, dtype=float), self.xs, self.ys)
 
 
+@dataclass
+class LogisticCalibrator:
+    """Logistic regression with a small L2 penalty on standardised inputs.
+
+    With one input, the judge's logit, this is Platt scaling: a slope and an offset. The
+    offset can correct a judge that says PASS too often, which a temperature cannot. With
+    more inputs it can also change the order of runs.
+    """
+
+    penalty: float = 1.0
+    mean: np.ndarray | None = None
+    scale: np.ndarray | None = None
+    weights: np.ndarray | None = None  # offset first
+
+    def _design(self, x: np.ndarray) -> np.ndarray:
+        x = np.asarray(x, dtype=float)
+        z = (x.reshape(len(x), -1) - self.mean) / self.scale
+        return np.hstack([np.ones((len(z), 1)), z])
+
+    def fit(self, x: np.ndarray, truths: np.ndarray) -> LogisticCalibrator:
+        columns = np.asarray(x, dtype=float).reshape(len(x), -1)
+        y = np.asarray(truths, dtype=float)
+        self.mean = columns.mean(axis=0)
+        spread = columns.std(axis=0)
+        self.scale = np.where(spread > 1e-9, spread, 1.0)
+        z = self._design(columns)
+        # The offset is penalised only enough to stay finite when all outcomes are equal.
+        ridge = np.diag([1e-3] + [self.penalty] * (z.shape[1] - 1))
+        w = np.zeros(z.shape[1])
+
+        def loss(v: np.ndarray) -> float:
+            m = z @ v
+            return float(np.logaddexp(0, m).sum() - y @ m + 0.5 * v @ ridge @ v)
+
+        current = loss(w)
+        for _ in range(100):
+            p = sigmoid(z @ w)
+            gradient = z.T @ (p - y) + ridge @ w
+            curvature = (z * (p * (1 - p))[:, None]).T @ z + ridge
+            step = np.linalg.solve(curvature, gradient)
+            size = 1.0
+            while loss(w - size * step) > current and size > 1e-6:
+                size /= 2
+            w = w - size * step
+            previous, current = current, loss(w)
+            if previous - current < 1e-9:
+                break
+        self.weights = w
+        return self
+
+    def predict(self, x: np.ndarray) -> np.ndarray:
+        if self.weights is None:
+            raise RuntimeError("fit before predict")
+        return sigmoid(self._design(x) @ self.weights)
+
+
+@dataclass
+class WithinIssueRanker:
+    """Learns the order from runs of the same issue, then a slope and offset on top.
+
+    A plain regression over runs mostly learns which issues are hard: a long patch goes with
+    failure because hard issues need long patches. That improves the probabilities and says
+    nothing about which of two runs on one issue is better. Here the weights are fitted on
+    differences between a resolved and an unresolved run of one issue, where whatever the
+    two share cancels.
+    """
+
+    penalty: float = 1.0
+    scale: np.ndarray | None = None
+    weights: np.ndarray | None = None
+    outer: LogisticCalibrator | None = None
+
+    def fit(self, x: np.ndarray, truths: np.ndarray, issues: np.ndarray) -> WithinIssueRanker:
+        columns = np.asarray(x, dtype=float).reshape(len(x), -1)
+        truths = np.asarray(truths, dtype=bool)
+        spread = columns.std(axis=0)
+        self.scale = np.where(spread > 1e-9, spread, 1.0)
+        z = columns / self.scale
+        gaps: list[np.ndarray] = []
+        shares: list[float] = []
+        for issue in np.unique(issues):
+            here = issues == issue
+            good, bad = z[here & truths], z[here & ~truths]
+            if len(good) and len(bad):
+                gaps.append((good[:, None, :] - bad[None, :, :]).reshape(-1, z.shape[1]))
+                # Each issue weighs as much as its number of independent comparisons.
+                n = len(good) * len(bad)
+                shares += [min(len(good), len(bad)) / n] * n
+        self.weights = np.zeros(z.shape[1])
+        if gaps:
+            self.weights = self._solve(np.vstack(gaps), np.array(shares))
+        self.outer = LogisticCalibrator(penalty=1e-3).fit(z @ self.weights, truths)
+        return self
+
+    def _solve(self, d: np.ndarray, share: np.ndarray) -> np.ndarray:
+        """Newton steps for the penalised likelihood that every gap points the right way."""
+        w = np.zeros(d.shape[1])
+        ridge = self.penalty * np.eye(d.shape[1])
+
+        def loss(v: np.ndarray) -> float:
+            return float(share @ np.logaddexp(0, -d @ v) + 0.5 * v @ ridge @ v)
+
+        current = loss(w)
+        for _ in range(100):
+            p = sigmoid(-d @ w)
+            gradient = -d.T @ (share * p) + ridge @ w
+            curvature = (d * (share * p * (1 - p))[:, None]).T @ d + ridge
+            step = np.linalg.solve(curvature, gradient)
+            size = 1.0
+            while loss(w - size * step) > current and size > 1e-6:
+                size /= 2
+            w = w - size * step
+            previous, current = current, loss(w)
+            if previous - current < 1e-9:
+                break
+        return w
+
+    def predict(self, x: np.ndarray) -> np.ndarray:
+        if self.weights is None or self.outer is None:
+            raise RuntimeError("fit before predict")
+        columns = np.asarray(x, dtype=float).reshape(len(x), -1)
+        return self.outer.predict(columns / self.scale @ self.weights)
+
+
+def fold_of(instance_id: str, folds: int, seed: int = 0) -> int:
+    """Which fold an issue belongs to. Depends on nothing but the id and the seed."""
+    return (
+        int.from_bytes(hashlib.sha256(f"fold:{seed}:{instance_id}".encode()).digest()[:4]) % folds
+    )
+
+
 def select_variant(train_accuracy: dict[str, float], baseline: str = "plain") -> str:
     """The variant with the best training agreement; ties go to the baseline."""
     if not train_accuracy:

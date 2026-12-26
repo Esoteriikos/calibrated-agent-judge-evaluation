@@ -8,6 +8,7 @@ per-instance sums, and evaluates all resamples at once.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -142,6 +143,7 @@ def point_metrics(
     return {name: float(v[0]) for name, v in values.items()}
 
 
+@lru_cache(maxsize=4)
 def resample_weights(n_instances: int, n_boot: int, seed: int) -> np.ndarray:
     """How often each instance is drawn in each resample (drawn with replacement)."""
     rng = np.random.default_rng(seed)

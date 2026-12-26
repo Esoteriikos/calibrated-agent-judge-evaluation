@@ -85,6 +85,11 @@ def pointwise_tasks(
     return tasks
 
 
+def both_orders(pairs: Iterable[Pair]) -> list[Pair]:
+    """Each pair as drawn and with the runs swapped, to measure and cancel position bias."""
+    return [q for p in pairs for q in (p, Pair(p.instance_id, p.run_b, p.run_a))]
+
+
 def pairwise_tasks(judge: Judge, pairs: Iterable[Pair], variants: list[str]) -> list[Task]:
     return [
         Task(p.run_a, p.run_b, "pairwise", v, lambda p=p, v=v: judge.pairwise(p.run_a, p.run_b, v))
