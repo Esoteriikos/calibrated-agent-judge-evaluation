@@ -13,6 +13,7 @@ from judge_eval.compare import Method, Rows, compare, cross_fit, render_choices
 from judge_eval.evaluate import both_orders, make_pairs, pairwise_tasks, pointwise_tasks, run_tasks
 from judge_eval.judges import Answer
 from judge_eval.models import Run
+from judge_eval.stats import point_metrics
 from synthetic import ScriptedJudge, make_runs
 
 
@@ -111,6 +112,17 @@ def test_a_fit_from_another_set_is_applied_as_it_is() -> None:
     assert moved["log_loss"] == "worse" and moved["misranking"] == "same"
 
 
+def test_a_better_agent_is_a_baseline_to_beat() -> None:
+    runs, _ = make_runs(300)
+    rng = random.Random(1)
+    for r in runs:
+        r.resolved = rng.random() < {"agent-0": 0.9, "agent-1": 0.5, "agent-2": 0.1}[r.agent]
+    judge = ScriptedJudge(0.5, inflate=1.0)  # knows nothing
+    js = run_tasks(judge, pointwise_tasks(judge, runs, ["plain"])).judgments
+    methods = compare(js, runs, n_boot=100)["modes"]["pointwise-rubric"]["methods"]
+    assert methods["agent's name only"]["misranking"]["hi"] < 0.3
+
+
 def test_logistic_recovers_a_known_slope_and_offset() -> None:
     rng = np.random.default_rng(0)
     x = rng.normal(2, 3, 20000)
@@ -131,8 +143,18 @@ def test_the_within_issue_ranker_is_not_fooled_by_hard_issues() -> None:
     truths = rng.random(4 * n) < sigmoid(own - 1.5 * hardness)
     x = own + hardness
     assert LogisticCalibrator().fit(x, truths).weights[1] < 0
-    ranker = WithinIssueRanker().fit(x, truths, issues)
+    train = issues < n // 2
+    ranker = WithinIssueRanker().fit(x[train], truths[train], issues[train])
     assert ranker.weights[0] > 0
+
+    def misranking(scores: np.ndarray) -> float:
+        return point_metrics(issues[~train], scores, truths[~train])["misranking"]
+
+    plain = LogisticCalibrator().fit(x[train], truths[train]).predict(x[~train])
+    assert misranking(plain) > 0.6  # worse than a coin: it learned difficulty, and backwards
+    learned = ranker.predict(x[~train])
+    assert misranking(learned) < 0.4
+    assert learned.mean() == pytest.approx(truths[train].mean(), abs=0.02)
 
 
 def test_the_within_issue_ranker_without_mixed_issues_falls_back_to_the_base_rate() -> None:
